@@ -13,6 +13,9 @@ import fr.rob.game.ability.service.AbilityRequirementChecker
 import fr.rob.game.ability.service.phase.CastingPhaseHandler
 import fr.rob.game.ability.service.phase.LaunchingPhaseHandler
 import fr.rob.game.ability.service.phase.ResolvingPhaseHandler
+import fr.rob.game.ability.trigger.AbilityTriggerInterface
+import fr.rob.game.ability.trigger.AbilityTriggerType
+import fr.rob.game.ability.trigger.ApplyEffectsTrigger
 import fr.rob.game.behavior.ObjectSheetBehavior
 import fr.rob.game.component.resource.HealthComponent
 import fr.rob.game.component.resource.ManaComponent
@@ -73,7 +76,11 @@ class AbilityEffectsTest {
                 abilityRequirement = AbilityRequirements(arrayOf(ManaResourceType(10))),
                 castingTimeMs = AbilityInfo.INSTANT_CASTING_TIME,
                 launchType = LaunchType.Instant,
-                effectsInfo = listOf(InstantDamageEffect.InstantDamageEffectInfo(damageValue)),
+                triggers = mapOf(
+                    AbilityTriggerType.RESOLVING_TRIGGERED to ApplyEffectsTrigger(
+                        listOf(InstantDamageEffect.InstantDamageEffectInfo(damageValue)),
+                    ),
+                ),
             ),
             source = caster,
             target = AbilityTargetParameter(target.guid, caster),
@@ -106,7 +113,11 @@ class AbilityEffectsTest {
                 abilityRequirement = AbilityRequirements(arrayOf(ManaResourceType(15))),
                 castingTimeMs = AbilityInfo.INSTANT_CASTING_TIME,
                 launchType = LaunchType.TrackedProjectile(10f),
-                effectsInfo = listOf(InstantDamageEffect.InstantDamageEffectInfo(damageValue)),
+                triggers = mapOf(
+                    AbilityTriggerType.RESOLVING_TRIGGERED to ApplyEffectsTrigger(
+                        listOf(InstantDamageEffect.InstantDamageEffectInfo(damageValue)),
+                    ),
+                ),
             ),
             source = caster,
             target = AbilityTargetParameter(target.guid, caster),
@@ -159,6 +170,41 @@ class AbilityEffectsTest {
         assertTrue(ability.isDone())
         assertFalse(ability.failed())
         assertEquals(initialMana - manaCost, caster.getComponent<ManaComponent>()!!.currentMana)
+    }
+
+    @Test
+    fun `Resolving trigger should be called once when ability resolves`() {
+        // Arrange
+        var triggeredAbility: Ability? = null
+        var callCount = 0
+        val trigger = object : AbilityTriggerInterface {
+            override fun trigger(ability: Ability) {
+                triggeredAbility = ability
+                callCount++
+            }
+        }
+
+        val ability = Ability(
+            0,
+            info = AbilityInfo(
+                identifier = 1,
+                type = AbilityType.MAGICAL,
+                abilityRequirement = AbilityRequirements.createNoRequirement(),
+                castingTimeMs = AbilityInfo.INSTANT_CASTING_TIME,
+                launchType = LaunchType.Instant,
+                triggers = mapOf(AbilityTriggerType.RESOLVING_TRIGGERED to trigger),
+            ),
+            source = caster,
+            target = AbilityTargetParameter(target.guid, caster),
+        )
+
+        // Act
+        abilityExecutor.startAbility(ability)
+
+        // Assert
+        assertTrue(ability.isDone())
+        assertEquals(1, callCount)
+        assertEquals(ability, triggeredAbility)
     }
 
     private fun createUnit(name: String, level: Int, position: Position): WorldUnit {
