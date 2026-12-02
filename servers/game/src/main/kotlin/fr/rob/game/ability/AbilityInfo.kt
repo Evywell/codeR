@@ -1,7 +1,8 @@
 package fr.rob.game.ability
 
-import fr.rob.game.ability.effect.AbilityEffectInfoInterface
 import fr.rob.game.ability.launch.LaunchType
+import fr.rob.game.ability.trigger.AbilityTriggerInterface
+import fr.rob.game.ability.trigger.AbilityTriggerType
 import java.util.EnumSet
 
 data class AbilityInfo(
@@ -10,7 +11,7 @@ data class AbilityInfo(
     val abilityRequirement: AbilityRequirements,
     val castingTimeMs: Int,
     val launchType: LaunchType,
-    val effectsInfo: List<AbilityEffectInfoInterface> = emptyList(),
+    val triggers: Map<AbilityTriggerType, AbilityTriggerInterface> = emptyMap(),
     val flags: EnumSet<Flags> = EnumSet.noneOf(Flags::class.java),
 ) {
     enum class Flags {

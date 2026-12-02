@@ -21,6 +21,8 @@ import fr.rob.game.ability.service.AbilityRequirementChecker
 import fr.rob.game.ability.service.phase.CastingPhaseHandler
 import fr.rob.game.ability.service.phase.LaunchingPhaseHandler
 import fr.rob.game.ability.service.phase.ResolvingPhaseHandler
+import fr.rob.game.ability.trigger.AbilityTriggerType
+import fr.rob.game.ability.trigger.ApplyEffectsTrigger
 import fr.rob.game.player.action.CreatePlayerIntoWorldHandler
 import fr.rob.game.character.CharacterService
 import fr.rob.game.character.waitingroom.CharacterWaitingRoom
@@ -218,7 +220,11 @@ val opcodeModule =
                     abilityRequirement = AbilityRequirements.createNoRequirement(),
                     castingTimeMs = 4000,
                     launchType = LaunchType.FixedTimeProjectile(FixedTimeProjectileParameters(2000)),
-                    effectsInfo = listOf(InstantDamageEffect.InstantDamageEffectInfo(40)),
+                    triggers = mapOf(
+                        AbilityTriggerType.RESOLVING_TRIGGERED to ApplyEffectsTrigger(
+                            listOf(InstantDamageEffect.InstantDamageEffectInfo(40)),
+                        ),
+                    ),
                 )
             ).forEach { manager.defineAbility(it) }
 
