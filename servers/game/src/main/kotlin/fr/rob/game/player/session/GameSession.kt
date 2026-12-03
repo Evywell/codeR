@@ -1,13 +1,7 @@
 package fr.rob.game.player.session
 
-import com.google.protobuf.Message
-import fr.rob.core.network.thread.LockedQueue
-import fr.rob.core.network.thread.LockedQueueConsumer
 import fr.rob.game.entity.WorldObject
 import fr.rob.game.player.Player
-import fr.rob.game.network.packet.GamePacketFilter
-import fr.rob.game.network.opcode.GameNodeFunctionParameters
-import fr.rob.game.network.opcode.GameNodeOpcodeFunction
 
 class GameSession(val accountId: Int, private val messageSender: SessionMessageSenderInterface) {
     var state: SessionState = SessionState.AUTHENTICATED
@@ -24,15 +18,6 @@ class GameSession(val accountId: Int, private val messageSender: SessionMessageS
      */
     var isClosed: Boolean = false
         private set
-
-    private val messageQueue = LockedQueue<MessageHolder>()
-    private val queueConsumer = LockedQueueConsumer(MAX_PACKET_PROCESSING_ON_UPDATE, messageQueue)
-
-    fun performMessageHandling() {
-        queueConsumer.consume(GamePacketFilter()) { item ->
-            item.function.callForMessage(item.message, item.functionParameters)
-        }
-    }
 
     /**
      * @throws IllegalSessionStateTransitionException
@@ -87,22 +72,4 @@ class GameSession(val accountId: Int, private val messageSender: SessionMessageS
     fun send(message: GameMessageInterface) {
         messageSender.send(this, message.createGameMessageHolder())
     }
-
-    fun putInQueue(
-        function: GameNodeOpcodeFunction,
-        functionParameters: GameNodeFunctionParameters,
-        message: Message,
-    ) {
-        messageQueue.addLast(MessageHolder(function, functionParameters, message))
-    }
-
-    companion object {
-        private const val MAX_PACKET_PROCESSING_ON_UPDATE = 200
-    }
-
-    data class MessageHolder(
-        val function: GameNodeOpcodeFunction,
-        val functionParameters: GameNodeFunctionParameters,
-        val message: Message,
-    )
 }
