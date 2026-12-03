@@ -32,6 +32,21 @@ class ObjectGuidTest {
     }
 
     @Test
+    fun `As ObjectGuid built from a raw value, I should keep the same entry, counter and type`() {
+        // Arrange
+        val original = ObjectGuid(ObjectGuid.LowGuid(967u, 2u).getRawValue(), GUID_TYPE.SCRIPTABLE_OBJECT.value)
+
+        // Act
+        val rebuilt = ObjectGuid(original.getRawValue())
+
+        // Assert
+        assertEquals(original, rebuilt)
+        assertEquals(967u, rebuilt.getEntry())
+        assertEquals(2u, rebuilt.getCounter())
+        assertEquals(GUID_TYPE.SCRIPTABLE_OBJECT, rebuilt.getType())
+    }
+
+    @Test
     fun `As ObjectGuid, I should tell if I'm for player`() {
         // Arrange & Act
         val playerGuid = ObjectGuid(1u, GUID_TYPE.PLAYER.value)
