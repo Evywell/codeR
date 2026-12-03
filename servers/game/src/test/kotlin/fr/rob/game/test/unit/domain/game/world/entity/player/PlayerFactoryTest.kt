@@ -1,7 +1,6 @@
 package fr.rob.game.test.unit.domain.game.world.entity.player
 
 import fr.rob.game.character.Character
-import fr.rob.game.character.FetchCharacterInterface
 import fr.rob.game.entity.Position
 import fr.rob.game.entity.guid.ObjectGuidGenerator
 import fr.rob.game.player.PlayerFactory
@@ -30,11 +29,5 @@ class PlayerFactoryTest {
         assertEquals(7f, result.position.z)
         assertEquals(0.2f, result.position.orientation)
         assertTrue(result.player.guid.isPlayer())
-    }
-
-    class NullCharacterFetcher : FetchCharacterInterface {
-        override fun retrieveCharacter(id: Int): Character {
-            throw RuntimeException("This line should not be reached")
-        }
     }
 }
