@@ -23,7 +23,6 @@ data class PhysicConfig(
 }
 
 class ServerNodesConfig(config: Config) {
-    val maxNodes = config.getInteger("nodes.maxnodes") ?: DEFAULT_MAX_NODES
     val nodeConfig: NodeConfig
 
     init {
