@@ -36,10 +36,12 @@ class Main {
             app.run()
         }
 
-        private fun fromGlobal(config: Config): GameConfig = GameConfig(
+        internal fun fromGlobal(config: Config, systemProperty: (String) -> String? = System::getProperty): GameConfig = GameConfig(
             DatabaseConfig(
-                System.getProperty("mysql_game.host"),
-                System.getProperty("mysql_game.tcp.3306").toLong(),
+                requireSystemProperty(systemProperty, "mysql_game.host"),
+                requireSystemProperty(systemProperty, "mysql_game.tcp.3306").let {
+                    requireNotNull(it.toLongOrNull()) { "Invalid system property: -Dmysql_game.tcp.3306 must be a number, got '$it'" }
+                },
                 requireNotNull(config.getString("database.user")) { "Missing config: database.user" },
                 requireNotNull(config.getString("database.password")) { "Missing config: database.password" },
                 requireNotNull(config.getString("database.name")) { "Missing config: database.name" },
@@ -50,6 +52,9 @@ class Main {
                 requireNotNull(config.getInteger("physic.port")) { "Missing config: physic.port" },
             ),
         )
+
+        private fun requireSystemProperty(systemProperty: (String) -> String?, name: String): String =
+            requireNotNull(systemProperty(name)) { "Missing system property: -D$name" }
 
         private fun getConfigFile(configFileName: String?): File {
             if (configFileName != null) {
