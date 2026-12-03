@@ -1,5 +1,6 @@
 package fr.rob.game.instance
 
+import fr.rob.game.entity.ObjectManager
 import fr.rob.game.entity.WorldObject
 import fr.rob.game.entity.guid.ObjectGuid
 import fr.rob.game.entity.visibility.VisibilityService
@@ -7,6 +8,7 @@ import fr.rob.game.event.DomainEventDispatcherInterface
 
 class InstanceUpdateService(
     private val instanceManager: InstanceManager,
+    private val objectManager: ObjectManager,
     private val visibilityService: VisibilityService,
 ) {
 
@@ -28,18 +30,7 @@ class InstanceUpdateService(
 
         instance.resetDomainEvents()
 
-        instance.consumeScheduledRemovals().forEach { worldObject ->
-            if (worldObject.guid.isPlayer()) {
-                chunkManager.onPlayerLeft(worldObject)
-            }
-
-            val chunkId = worldObject.cachedChunkId
-            if (chunkId != null) {
-                chunkManager.unregisterEntity(worldObject, chunkId)
-            }
-
-            instance.grid.removeWorldObject(worldObject)
-        }
+        instance.consumeScheduledRemovals().forEach(objectManager::removeFromInstance)
 
         visibilityService.update(instance)
     }

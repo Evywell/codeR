@@ -1,8 +1,10 @@
 package fr.rob.game.test.unit.tools
 
+import fr.rob.game.entity.ObjectManager
 import fr.rob.game.entity.Position
 import fr.rob.game.entity.WorldObject
-import fr.rob.game.entity.event.AddedIntoWorldEvent
+import fr.rob.game.entity.guid.ObjectGuidGenerator
+import fr.rob.game.instance.InstanceManager
 import fr.rob.game.instance.MapInstance
 import fr.rob.game.map.grid.Grid
 import fr.rob.game.map.grid.GridBuilder
@@ -16,7 +18,8 @@ class WorldBuilder(
     private val shutdownMs: Int = ChunkManager.DEFAULT_SHUTDOWN_DURATION_MS,
     private val chunkSize: Int = ChunkManager.DEFAULT_CHUNK_SIZE,
 ) {
-    private val chunkManagers = mutableMapOf<Int, ChunkManager>()
+    val instanceManager = InstanceManager(GridBuilder(GridConstraintChecker()))
+    val objectManager = ObjectManager(ObjectGuidGenerator(), instanceManager)
 
     fun buildBasicWorld(): MapInstance {
         val mapInfo = MapInfo("A testing map", 200, 200)
@@ -27,7 +30,7 @@ class WorldBuilder(
         val chunkManager = ChunkManager(grid, chunkSize, shutdownMs)
 
         val instance = MapInstance(13, map, grid)
-        chunkManagers[instance.id] = chunkManager
+        instanceManager.registerChunkManager(instance.id, chunkManager)
 
         return instance
     }
@@ -42,30 +45,14 @@ class WorldBuilder(
         val map = Map(1, 1, mapInfo, zoneInfo)
 
         val instance = MapInstance(instanceId, map, grid)
-        chunkManagers[instanceId] = chunkManager
+        instanceManager.registerChunkManager(instanceId, chunkManager)
 
         return instance
     }
 
     fun addIntoInstance(worldObject: WorldObject, instance: MapInstance, position: Position) {
-        worldObject.mapInstance = instance
-        worldObject.position = position
-        worldObject.isInWorld = true
-
-        instance.pushEvent(AddedIntoWorldEvent(worldObject))
-        instance.grid.addWorldObject(worldObject)
-
-        val chunkManager = chunkManagers[instance.id]
-        if (chunkManager != null) {
-            val chunkId = chunkManager.getChunkIdForPosition(position)
-            worldObject.cachedChunkId = chunkId
-            chunkManager.registerEntity(worldObject, chunkId)
-
-            if (worldObject.guid.isPlayer()) {
-                chunkManager.onPlayerEntered(worldObject)
-            }
-        }
+        objectManager.addEntityIntoInstance(worldObject, instance, position)
     }
 
-    fun getChunkManager(instanceId: Int): ChunkManager? = chunkManagers[instanceId]
+    fun getChunkManager(instanceId: Int): ChunkManager = instanceManager.getChunkManager(instanceId)
 }

@@ -3,6 +3,7 @@ package fr.rob.game.test.feature.specs
 import fr.raven.proto.message.game.MovementProto
 import fr.raven.proto.message.game.PositionProto.Position
 import fr.raven.proto.message.game.setup.LogIntoWorldProto
+import fr.rob.game.entity.ObjectManager
 import fr.rob.game.player.message.MovementHeartbeatMessage
 import fr.rob.game.entity.guid.ObjectGuid
 import fr.rob.game.instance.InstanceManager
@@ -31,7 +32,7 @@ class PlayerMoving : DatabaseTestApplication() {
 
         val instanceManager = get<InstanceManager>()
         val worldPacketQueue = get<WorldPacketQueue>()
-        val world = World(instanceManager, get<InstanceUpdateService>(), worldPacketQueue, get<WorldTaskQueue>(), get<WorldObjectUpdatedNotifier>())
+        val world = World(instanceManager, get<InstanceUpdateService>(), worldPacketQueue, get<WorldTaskQueue>(), get<WorldObjectUpdatedNotifier>(), get<ObjectManager>())
 
         instanceManager.create(
             PlayerJoiningWorld.DEFAULT_TEST_INSTANCE_ID,

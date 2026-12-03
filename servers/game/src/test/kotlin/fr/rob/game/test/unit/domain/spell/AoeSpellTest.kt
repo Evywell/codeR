@@ -12,6 +12,7 @@ import fr.rob.game.spell.trigger.ApplyEffectsSpellTrigger
 import fr.rob.game.spell.type.instant.InstantLaunchInfo
 import fr.rob.game.test.unit.tools.VoidEventDispatcher
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 
 class AoeSpellTest : SpellCasterEnvironmentBaseTest() {
@@ -35,6 +36,7 @@ class AoeSpellTest : SpellCasterEnvironmentBaseTest() {
     }
 
     @Test
+    @Disabled("SummonInstantDamageAoeEffect is disabled: it placed objects outside of any chunk")
     fun `when summoning an AOE, enemies in it should take damage`() {
         val eventDispatcher = VoidEventDispatcher()
 

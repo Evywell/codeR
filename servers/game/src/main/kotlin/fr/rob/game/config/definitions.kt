@@ -101,7 +101,7 @@ val globalModule =
         single { InstanceManager(GridBuilder(GridConstraintChecker())) }
         single { VisibilityService() }
         single { WorldObjectUpdatedNotifier(get()) }
-        single { InstanceUpdateService(get(), get()) }
+        single { InstanceUpdateService(get(), get(), get()) }
         single<InstanceFinderInterface> { FakeInstanceFinder(get()) }
     }
 

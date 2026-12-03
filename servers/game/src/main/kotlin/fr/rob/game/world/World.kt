@@ -1,6 +1,7 @@
 package fr.rob.game.world
 
 import fr.rob.game.combat.ObjectSheetUpdatedListener
+import fr.rob.game.entity.ObjectManager
 import fr.rob.game.entity.movement.NotifyWorldObjectMovedListener
 import fr.rob.game.entity.notifier.WorldObjectUpdatedNotifier
 import fr.rob.game.event.ListEventDispatcher
@@ -16,6 +17,7 @@ class World(
     private val worldPacketQueue: WorldPacketQueue,
     private val worldTaskQueue: WorldTaskQueue,
     private val worldObjectUpdatedNotifier: WorldObjectUpdatedNotifier,
+    private val objectManager: ObjectManager,
 ) {
     private val eventDispatcher = ListEventDispatcher()
 
@@ -25,7 +27,7 @@ class World(
         )
         eventDispatcher.attachListener(ObjectSheetUpdatedListener())
         eventDispatcher.attachListener(NotifyAbilityStateUpdateListener())
-        eventDispatcher.attachListener(ChunkTransitionListener(instanceManager))
+        eventDispatcher.attachListener(ChunkTransitionListener(objectManager))
     }
 
     fun update(deltaTime: Int) {
