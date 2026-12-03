@@ -5,7 +5,7 @@ import fr.rob.core.config.database.DatabaseConfig
 import fr.rob.game.node.NodeConfig
 
 data class GameConfig(
-    val databases: Databases,
+    val database: DatabaseConfig,
     val nodesConfig: ServerNodesConfig,
     val physic: PhysicConfig,
 )
@@ -21,8 +21,6 @@ data class PhysicConfig(
         const val DEFAULT_PHYSIC_RETRY_DELAY_MS = 1_000L
     }
 }
-
-data class Databases(val configDb: DatabaseConfig, val playersDb: DatabaseConfig, val worldDb: DatabaseConfig)
 
 class ServerNodesConfig(config: Config) {
     val maxNodes = config.getInteger("nodes.maxnodes") ?: DEFAULT_MAX_NODES

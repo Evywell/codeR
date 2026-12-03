@@ -2,8 +2,7 @@ package fr.rob.game.test.feature
 
 import fr.rob.core.config.database.DatabaseConfig
 import fr.rob.core.database.pool.ConnectionPoolManager
-import fr.rob.game.config.DB_REALM
-import fr.rob.game.config.DB_WORLD
+import fr.rob.game.config.DB_GAME
 import fr.rob.game.entity.guid.ObjectGuid
 import fr.rob.game.entity.guid.ObjectGuidGenerator
 import fr.rob.game.entity.movement.spline.SplineMovementBrainInterface
@@ -88,18 +87,7 @@ open class TestApplication : KoinTest {
         connectionPoolManager = get<ConnectionPoolManager> { parametersOf(1) }
 
         connectionPoolManager.createPool(
-            DB_WORLD,
-            DatabaseConfig(
-                System.getProperty("mysql_unit.host"),
-                System.getProperty("mysql_unit.tcp.3306").toLong(),
-                "dev",
-                "secret",
-                "coder",
-            ),
-        )
-
-        connectionPoolManager.createPool(
-            DB_REALM,
+            DB_GAME,
             DatabaseConfig(
                 System.getProperty("mysql_unit.host"),
                 System.getProperty("mysql_unit.tcp.3306").toLong(),
