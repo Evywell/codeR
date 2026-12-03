@@ -12,6 +12,7 @@ import fr.rob.game.world.function.WorldFunctionRegistry
 import fr.rob.game.world.packet.WorldPacketQueue
 import fr.rob.game.world.clock.GameClock
 import fr.rob.game.world.clock.WorldTime
+import fr.rob.game.entity.ObjectManager
 import fr.rob.game.entity.notifier.WorldObjectUpdatedNotifier
 import fr.rob.game.player.action.DisconnectedSessionProcessor
 import fr.rob.game.player.session.DisconnectedSessionQueue
@@ -39,6 +40,7 @@ class App(private val config: GameConfig) : KoinComponent {
     private val worldObjectUpdatedNotifier: WorldObjectUpdatedNotifier by inject()
     private val disconnectedSessionQueue: DisconnectedSessionQueue by inject()
     private val disconnectedSessionProcessor: DisconnectedSessionProcessor by inject()
+    private val objectManager: ObjectManager by inject()
     private val unityIntegration: UnityIntegration by inject()
 
     fun run() {
@@ -66,6 +68,7 @@ class App(private val config: GameConfig) : KoinComponent {
             worldObjectUpdatedNotifier,
             disconnectedSessionQueue,
             disconnectedSessionProcessor,
+            objectManager,
         ).run(config.nodesConfig.nodeConfig)
     }
 

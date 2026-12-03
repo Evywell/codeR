@@ -1,5 +1,7 @@
 package fr.rob.game.test.unit.domain.game.world
 
+import fr.rob.game.entity.ObjectManager
+import fr.rob.game.entity.guid.ObjectGuidGenerator
 import fr.rob.game.entity.visibility.VisibilityService
 import fr.rob.game.entity.notifier.WorldObjectUpdatedNotifier
 import fr.raven.log.NullLogger
@@ -25,10 +27,11 @@ class WorldUpdaterTest {
         val taskQueue = WorldTaskQueue()
         val world = World(
             instanceManager,
-            InstanceUpdateService(instanceManager, VisibilityService()),
+            InstanceUpdateService(instanceManager, ObjectManager(ObjectGuidGenerator(), instanceManager), VisibilityService()),
             WorldPacketQueue(WorldFunctionRegistry(arrayOf()), NullLogger()),
             taskQueue,
             WorldObjectUpdatedNotifier(VisibilityService()),
+            ObjectManager(ObjectGuidGenerator(), instanceManager),
         )
         var updated = 0
         val failing = object : UpdatableInterface {

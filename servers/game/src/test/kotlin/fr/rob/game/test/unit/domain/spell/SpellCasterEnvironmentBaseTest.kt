@@ -27,7 +27,7 @@ abstract class SpellCasterEnvironmentBaseTest {
     private val testInstanceManager = InstanceManager(GridBuilder(GridConstraintChecker())).also { im ->
         im.registerChunkManager(instance.id, worldBuilder.getChunkManager(instance.id)!!)
     }
-    protected val instanceUpdateService = InstanceUpdateService(testInstanceManager, VisibilityService())
+    protected val instanceUpdateService = InstanceUpdateService(testInstanceManager, ObjectManager(ObjectGuidGenerator(), testInstanceManager), VisibilityService())
 
     private lateinit var spellBook: SpellBook
     private val guidGenerator = ObjectGuidGenerator()

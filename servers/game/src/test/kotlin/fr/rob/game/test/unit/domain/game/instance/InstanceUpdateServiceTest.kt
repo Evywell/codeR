@@ -1,5 +1,6 @@
 package fr.rob.game.test.unit.domain.game.instance
 
+import fr.rob.game.entity.ObjectManager
 import fr.rob.game.entity.visibility.VisibilityService
 import fr.rob.game.behavior.BehaviorInterface
 import fr.rob.game.entity.Position
@@ -37,7 +38,8 @@ class InstanceUpdateServiceTest {
 
     private val worldBuilder = WorldBuilder()
     private val instanceManager = createTestInstanceManager()
-    private val service = InstanceUpdateService(instanceManager, VisibilityService())
+    private val objectManager = ObjectManager(ObjectGuidGenerator(), instanceManager)
+    private val service = InstanceUpdateService(instanceManager, objectManager, VisibilityService())
     private val eventDispatcher = VoidEventDispatcher()
     private val objectBuilder = DummyWorldObjectBuilder(ObjectGuidGenerator())
     private val guidGenerator = ObjectGuidGenerator()
@@ -322,7 +324,7 @@ class InstanceUpdateServiceTest {
 
         private fun buildEventDispatcherWithChunkTransition(): ListEventDispatcher {
             val dispatcher = ListEventDispatcher()
-            dispatcher.attachListener(ChunkTransitionListener(instanceManager))
+            dispatcher.attachListener(ChunkTransitionListener(objectManager))
             return dispatcher
         }
 

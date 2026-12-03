@@ -36,7 +36,7 @@ class PlayerJoiningWorld : DatabaseTestApplication() {
         val instanceManager = get<InstanceManager>()
         val worldPacketQueue = get<WorldPacketQueue>()
         val objectManager = get<ObjectManager>()
-        val world = World(instanceManager, get<InstanceUpdateService>(), worldPacketQueue, get<WorldTaskQueue>(), get<WorldObjectUpdatedNotifier>())
+        val world = World(instanceManager, get<InstanceUpdateService>(), worldPacketQueue, get<WorldTaskQueue>(), get<WorldObjectUpdatedNotifier>(), get<ObjectManager>())
 
         val instance = instanceManager.create(
             DEFAULT_TEST_INSTANCE_ID,

@@ -2,6 +2,7 @@ package fr.rob.game.test.feature.specs
 
 import fr.raven.proto.message.game.MovementProto.CheatTeleport
 import fr.raven.proto.message.game.setup.LogIntoWorldProto
+import fr.rob.game.entity.ObjectManager
 import fr.rob.game.player.message.MovementHeartbeatMessage
 import fr.rob.game.entity.Position
 import fr.rob.game.entity.guid.ObjectGuid
@@ -40,6 +41,7 @@ class PlayerCheatTeleport : DatabaseTestApplication() {
             worldPacketQueue,
             get<WorldTaskQueue>(),
             get<WorldObjectUpdatedNotifier>(),
+            get<ObjectManager>(),
         )
 
         instanceManager.create(

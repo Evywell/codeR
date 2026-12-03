@@ -51,6 +51,48 @@ class ObjectManager(
         }
     }
 
+    /**
+     * Chunks catch up with the grid only when the WorldObjectMovedEvent is dispatched.
+     */
+    fun relocate(worldObject: WorldObject) {
+        if (!worldObject.isInWorld) return
+
+        val chunkManager = instanceManager.getChunkManager(worldObject.mapInstance.id)
+        val newChunkId = chunkManager.getChunkIdForPosition(worldObject.position)
+        val oldChunkId = checkNotNull(worldObject.cachedChunkId) {
+            "World object ${worldObject.guid.getRawValue()} is in world but not registered in a chunk: add it with addEntityIntoInstance"
+        }
+
+        if (oldChunkId == newChunkId) return
+
+        chunkManager.unregisterEntity(worldObject, oldChunkId)
+        worldObject.cachedChunkId = newChunkId
+        chunkManager.registerEntity(worldObject, newChunkId)
+
+        if (worldObject.guid.isPlayer()) {
+            chunkManager.onPlayerChunkChanged(oldChunkId, newChunkId)
+        }
+    }
+
+    /**
+     * During a tick, use WorldObject.scheduleRemoveFromInstance instead.
+     */
+    fun removeFromInstance(worldObject: WorldObject) {
+        val instance = worldObject.mapInstance
+        val chunkManager = instanceManager.getChunkManager(instance.id)
+
+        if (worldObject.guid.isPlayer()) {
+            chunkManager.onPlayerLeft(worldObject)
+        }
+
+        val chunkId = worldObject.cachedChunkId
+        if (chunkId != null) {
+            chunkManager.unregisterEntity(worldObject, chunkId)
+        }
+
+        instance.grid.removeWorldObject(worldObject)
+    }
+
     private fun isObjectAlreadyInGrid(guid: ObjectGuid, grid: Grid): Boolean =
         grid.findObjectByGuid(guid) != null
 
