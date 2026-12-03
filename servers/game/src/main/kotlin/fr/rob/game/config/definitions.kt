@@ -67,8 +67,7 @@ import fr.rob.game.world.clock.SystemGameClock
 import fr.rob.game.world.clock.WorldTime
 import fr.rob.game.player.session.SessionState
 import fr.rob.game.player.FakeInstanceFinder
-import fr.rob.game.persistence.character.MysqlCheckCharacterExist
-import fr.rob.game.persistence.character.MysqlFetchCharacter
+import fr.rob.game.persistence.character.MysqlCharacterRepository
 import fr.rob.game.physic.ObjectMovedHandler
 import fr.rob.game.physic.ObjectMovingWithDestinationHandler
 import fr.rob.game.physic.ObjectReachedDestinationHandler
@@ -145,10 +144,7 @@ val opcodeModule =
         single { ObjectGuidGenerator() }
 
         single {
-            CharacterService(
-                MysqlCheckCharacterExist(get<ConnectionPool>().getNextConnection()),
-                MysqlFetchCharacter(get<ConnectionPool>().getNextConnection()),
-            )
+            CharacterService(MysqlCharacterRepository(get<ConnectionPool>().getNextConnection()))
         }
 
         single {
