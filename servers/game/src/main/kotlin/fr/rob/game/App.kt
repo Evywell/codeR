@@ -4,8 +4,7 @@ import fr.raven.log.LoggerFactoryInterface
 import fr.rob.core.database.pool.ConnectionPoolManager
 import fr.rob.game.instance.FakeInstanceBuilder
 import fr.rob.game.character.waitingroom.CharacterWaitingRoom
-import fr.rob.game.config.DB_REALM
-import fr.rob.game.config.DB_WORLD
+import fr.rob.game.config.DB_GAME
 import fr.rob.game.instance.InstanceManager
 import fr.rob.game.instance.InstanceUpdateService
 import fr.rob.game.node.NodeBuilder
@@ -74,7 +73,6 @@ class App(private val config: GameConfig) : KoinComponent {
     }
 
     private fun createDatabasePools() {
-        connectionPoolManager.createPool(DB_WORLD, config.databases.worldDb)
-        connectionPoolManager.createPool(DB_REALM, config.databases.playersDb)
+        connectionPoolManager.createPool(DB_GAME, config.database)
     }
 }

@@ -3,7 +3,6 @@ package fr.rob.game
 import fr.rob.core.config.Config
 import fr.rob.core.config.commons.configuration2.ConfigLoader
 import fr.rob.core.config.database.DatabaseConfig
-import fr.rob.game.config.Databases
 import fr.rob.game.config.GameConfig
 import fr.rob.game.config.PhysicConfig
 import fr.rob.game.config.ServerNodesConfig
@@ -38,28 +37,12 @@ class Main {
         }
 
         private fun fromGlobal(config: Config): GameConfig = GameConfig(
-            Databases(
-                DatabaseConfig(
-                    System.getProperty("mysql_game.host"),
-                    System.getProperty("mysql_game.tcp.3306").toLong(),
-                    requireNotNull(config.getString("databases.config.user")) { "Missing config: databases.config.user" },
-                    requireNotNull(config.getString("databases.config.password")) { "Missing config: databases.config.password" },
-                    requireNotNull(config.getString("databases.config.database")) { "Missing config: databases.config.database" },
-                ),
-                DatabaseConfig(
-                    System.getProperty("mysql_game.host"),
-                    System.getProperty("mysql_game.tcp.3306").toLong(),
-                    requireNotNull(config.getString("databases.players.user")) { "Missing config: databases.players.user" },
-                    requireNotNull(config.getString("databases.players.password")) { "Missing config: databases.players.password" },
-                    requireNotNull(config.getString("databases.players.database")) { "Missing config: databases.players.database" },
-                ),
-                DatabaseConfig(
-                    System.getProperty("mysql_game.host"),
-                    System.getProperty("mysql_game.tcp.3306").toLong(),
-                    requireNotNull(config.getString("databases.world.user")) { "Missing config: databases.world.user" },
-                    requireNotNull(config.getString("databases.world.password")) { "Missing config: databases.world.password" },
-                    requireNotNull(config.getString("databases.world.database")) { "Missing config: databases.world.database" },
-                ),
+            DatabaseConfig(
+                System.getProperty("mysql_game.host"),
+                System.getProperty("mysql_game.tcp.3306").toLong(),
+                requireNotNull(config.getString("database.user")) { "Missing config: database.user" },
+                requireNotNull(config.getString("database.password")) { "Missing config: database.password" },
+                requireNotNull(config.getString("database.name")) { "Missing config: database.name" },
             ),
             ServerNodesConfig(config),
             PhysicConfig(

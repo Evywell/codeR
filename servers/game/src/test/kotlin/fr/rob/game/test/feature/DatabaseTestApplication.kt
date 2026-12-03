@@ -1,7 +1,7 @@
 package fr.rob.game.test.feature
 
 import fr.rob.core.database.Connection
-import fr.rob.game.config.DB_WORLD
+import fr.rob.game.config.DB_GAME
 import org.junit.jupiter.api.AfterAll
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.TestInstance
@@ -14,7 +14,7 @@ open class DatabaseTestApplication : TestApplication() {
     override fun launchApp() {
         super.launchApp()
         // Start transaction
-        databaseConnection = connectionPoolManager.getPool(DB_WORLD)!!.getNextConnection()
+        databaseConnection = connectionPoolManager.getPool(DB_GAME)!!.getNextConnection()
         databaseConnection.executeStatement("START TRANSACTION;")
     }
 

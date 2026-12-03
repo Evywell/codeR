@@ -114,8 +114,7 @@ val databaseModule =
         }
 
         single<ConnectionPoolManager> { params -> ConnectionPoolManager(params.get(), get()) }
-        single<ConnectionPool>(named(DB_WORLD)) { get<ConnectionPoolManager>().getPool(DB_WORLD)!! }
-        single<ConnectionPool>(named(DB_REALM)) { get<ConnectionPoolManager>().getPool(DB_REALM)!! }
+        single<ConnectionPool> { get<ConnectionPoolManager>().getPool(DB_GAME)!! }
         single {
             // Single thread on purpose: MySQL repositories share one non thread-safe JDBC connection each
             val databaseDispatcher = Executors.newSingleThreadExecutor(
@@ -132,10 +131,10 @@ val databaseModule =
 
 val mapModule =
     module {
-        single<MapRepositoryInterface> { MapRepository(get<ConnectionPool>(named(DB_WORLD)).getNextConnection()) }
+        single<MapRepositoryInterface> { MapRepository(get<ConnectionPool>().getNextConnection()) }
         single<MapLoaderInterface> { DatabaseMapLoader(get()) }
 
-        single<CreatureRepositoryInterface> { CreatureRepository(get<ConnectionPool>(named(DB_WORLD)).getNextConnection()) }
+        single<CreatureRepositoryInterface> { CreatureRepository(get<ConnectionPool>().getNextConnection()) }
         single<WorldObjectsLoaderInterface<Creature>> { CreatureLoader(get()) }
 
         singleOf(::MapManager)
@@ -147,8 +146,8 @@ val opcodeModule =
 
         single {
             CharacterService(
-                MysqlCheckCharacterExist(get<ConnectionPool>(named(DB_WORLD)).getNextConnection()),
-                MysqlFetchCharacter(get<ConnectionPool>(named(DB_WORLD)).getNextConnection()),
+                MysqlCheckCharacterExist(get<ConnectionPool>().getNextConnection()),
+                MysqlFetchCharacter(get<ConnectionPool>().getNextConnection()),
             )
         }
 
