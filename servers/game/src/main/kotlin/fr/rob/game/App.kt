@@ -3,7 +3,6 @@ package fr.rob.game
 import fr.raven.log.LoggerFactoryInterface
 import fr.rob.core.database.pool.ConnectionPoolManager
 import fr.rob.game.instance.FakeInstanceBuilder
-import fr.rob.game.character.waitingroom.CharacterWaitingRoom
 import fr.rob.game.config.DB_GAME
 import fr.rob.game.instance.InstanceManager
 import fr.rob.game.instance.InstanceUpdateService
@@ -31,7 +30,6 @@ class App(private val config: GameConfig) : KoinComponent {
     private val instanceUpdateService: InstanceUpdateService by inject()
     private val mapManager: MapManager by inject()
     private val connectionPoolManager: ConnectionPoolManager by inject { parametersOf(6) } // @todo Change this hard coded value
-    private val characterWaitingRoom: CharacterWaitingRoom by inject()
     private val worldFunctionRegistry: WorldFunctionRegistry by inject()
     private val worldPacketQueue: WorldPacketQueue by inject()
     private val worldTaskQueue: WorldTaskQueue by inject()
@@ -62,7 +60,6 @@ class App(private val config: GameConfig) : KoinComponent {
             FakeInstanceBuilder(mapManager, instanceManager),
             instanceManager,
             instanceUpdateService,
-            characterWaitingRoom,
             worldTaskQueue,
             clock,
             worldTime,
