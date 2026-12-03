@@ -9,7 +9,6 @@ import fr.rob.core.network.v2.netty.shard.ProtobufHandlerShard
 import fr.rob.core.network.v2.netty.shard.ProtobufPipelineShard
 import fr.rob.core.network.v2.session.SessionSocketUpdater
 import fr.rob.game.instance.FakeInstanceBuilder
-import fr.rob.game.character.waitingroom.CharacterWaitingRoom
 import fr.rob.game.instance.InstanceManager
 import fr.rob.game.instance.InstanceUpdateService
 import fr.rob.game.node.NodeBuilder
@@ -24,11 +23,9 @@ import fr.rob.game.world.clock.WorldTime
 import fr.rob.game.entity.notifier.WorldObjectUpdatedNotifier
 import fr.rob.game.player.action.DisconnectedSessionProcessor
 import fr.rob.game.player.session.DisconnectedSessionQueue
-import fr.rob.game.network.grpc.CharacterServiceImpl
 import fr.rob.game.network.packet.BytesToMessageBuilder
 import fr.rob.game.network.GameNodeServer
 import fr.rob.game.world.WorldTaskQueue
-import io.grpc.ServerBuilder
 import kotlin.concurrent.thread
 
 class Supervisor(
@@ -39,7 +36,6 @@ class Supervisor(
     private val fakeInstanceBuilder: FakeInstanceBuilder,
     private val instanceManager: InstanceManager,
     private val instanceUpdateService: InstanceUpdateService,
-    private val characterWaitingRoom: CharacterWaitingRoom,
     private val worldTaskQueue: WorldTaskQueue,
     private val clock: GameClock,
     private val worldTime: WorldTime,
@@ -66,12 +62,6 @@ class Supervisor(
 
         server.start(process)
         logger.info("Server started on port ${node.port}")
-
-        val rpcServer = ServerBuilder.forPort(12347)
-            .addService(CharacterServiceImpl(instanceManager, characterWaitingRoom))
-            .build()
-
-        rpcServer.start()
 
         thread(true) {
             val world = World(instanceManager, instanceUpdateService, worldPacketQueue, worldTaskQueue, worldObjectUpdatedNotifier)

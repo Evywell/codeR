@@ -34,7 +34,7 @@ data class OrchestratorConfig(
             fixturesDir = File(read("e2e.fixtures.dir", "fixtures/e2e")),
             gameServerBinary = File(read("e2e.game.binary", "servers/game/build/install/game/bin/game")),
             gameServerWorkDir = File(read("e2e.game.workdir", "servers/game/src/main/resources")),
-            gameServerPorts = read("e2e.game.ports", "22222,12347").split(",").map { it.trim().toInt() },
+            gameServerPorts = read("e2e.game.ports", "22222").split(",").map { it.trim().toInt() },
             logsDir = File(read("e2e.logs.dir", "build/e2e-logs")),
             startupTimeoutMs = read("e2e.game.startup.timeout.ms", "60000").toLong(),
             shutdownTimeoutMs = read("e2e.game.shutdown.timeout.ms", "10000").toLong(),

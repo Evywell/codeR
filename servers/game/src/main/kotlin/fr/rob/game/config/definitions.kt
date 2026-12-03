@@ -25,7 +25,6 @@ import fr.rob.game.ability.trigger.AbilityTriggerType
 import fr.rob.game.ability.trigger.ApplyEffectsTrigger
 import fr.rob.game.player.action.CreatePlayerIntoWorldHandler
 import fr.rob.game.character.CharacterService
-import fr.rob.game.character.waitingroom.CharacterWaitingRoom
 import fr.rob.game.entity.ObjectManager
 import fr.rob.game.entity.guid.ObjectGuidGenerator
 import fr.rob.game.entity.movement.spline.SplineMovementBrainInterface
@@ -183,7 +182,6 @@ val opcodeModule =
             SplineWithFallbackMovementBrain(arrayOf(unityBrain, straightBrain), get<LoggerFactoryInterface>().create("spline_brain"))
         }
 
-        single { CharacterWaitingRoom() }
         single { CreatePlayerIntoWorldHandler(get(), get(), get(), get(), get()) }
 
         single { AbilityRequirementChecker() }
