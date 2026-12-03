@@ -16,7 +16,7 @@ class MeleeHitTableTest : TestCaseWithContainer() {
     @Test
     fun `As player, I should not be able to hit with crushing blow`() {
         // Arrange
-        val rollEngine = RiggedDiceEngine(15_000)
+        val rollEngine = RiggedDiceEngine(1_500)
         val hitTable = MeleeHitTable(rollEngine)
 
         val attacker = worldObjectBuilder.createPlayer()
@@ -34,7 +34,7 @@ class MeleeHitTableTest : TestCaseWithContainer() {
     @Test
     fun `As Unit, I should be able to hit with crushing blow`() {
         // Arrange
-        val rollEngine = RiggedDiceEngine(15_000)
+        val rollEngine = RiggedDiceEngine(1_500)
         val hitTable = MeleeHitTable(rollEngine)
 
         val attacker = worldObjectBuilder.createUnit()
@@ -52,7 +52,7 @@ class MeleeHitTableTest : TestCaseWithContainer() {
     @Test
     fun `As Unit against another unit, I should be able to hit with crushing blow`() {
         // Arrange
-        val rollEngine = RiggedDiceEngine(15_000)
+        val rollEngine = RiggedDiceEngine(1_500)
         val hitTable = MeleeHitTable(rollEngine)
 
         val attacker = worldObjectBuilder.createUnit()
