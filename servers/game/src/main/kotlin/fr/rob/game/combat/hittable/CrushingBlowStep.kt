@@ -22,6 +22,6 @@ class CrushingBlowStep : MeleeHitTableStepInterface {
     }
 
     companion object {
-        private const val CRUSHING_BLOW_BASE_CHANCE = 10000 // 10%
+        private const val CRUSHING_BLOW_BASE_CHANCE = 1000 // 10%
     }
 }
