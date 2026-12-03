@@ -1,5 +1,6 @@
 package fr.rob.game.map.grid.chunk
 
+import fr.rob.game.entity.Position
 import fr.rob.game.entity.WorldObject
 import fr.rob.game.entity.guid.ObjectGuid
 import fr.rob.game.map.grid.Grid
@@ -13,55 +14,61 @@ class ChunkManager(
     private val playerCountPerChunk = mutableMapOf<ChunkId, Int>()
 
     private val entitiesByChunk = mutableMapOf<ChunkId, Array<LinkedHashSet<WorldObject>>>()
+    private val chunkOfEntity = mutableMapOf<WorldObject, ChunkId>()
 
-    fun getChunkIdForPosition(position: fr.rob.game.entity.Position): ChunkId {
+    /**
+     * Players keep their chunk and its neighbors active.
+     */
+    fun add(entity: WorldObject) {
+        val chunkId = getChunkIdForPosition(entity.position)
+
+        chunkOfEntity[entity] = chunkId
+        getOrCreateEntitySets(chunkId)[entity.guid.getType().value].add(entity)
+
+        if (entity.guid.isPlayer()) {
+            getNeighborChunkIds(chunkId).forEach(::addPlayerTo)
+        }
+    }
+
+    /**
+     * @throws IllegalStateException when the entity has not been added
+     */
+    fun move(entity: WorldObject) {
+        val oldChunkId = checkNotNull(chunkOfEntity[entity]) {
+            "World object ${entity.guid.getRawValue()} is not registered in a chunk"
+        }
+        val newChunkId = getChunkIdForPosition(entity.position)
+
+        if (oldChunkId == newChunkId) return
+
+        entitiesByChunk[oldChunkId]?.get(entity.guid.getType().value)?.remove(entity)
+        chunkOfEntity[entity] = newChunkId
+        getOrCreateEntitySets(newChunkId)[entity.guid.getType().value].add(entity)
+
+        if (entity.guid.isPlayer()) {
+            val oldNearby = getNeighborChunkIds(oldChunkId)
+            val newNearby = getNeighborChunkIds(newChunkId)
+
+            (oldNearby - newNearby.toSet()).forEach(::removePlayerFrom)
+            (newNearby - oldNearby.toSet()).forEach(::addPlayerTo)
+        }
+    }
+
+    fun remove(entity: WorldObject) {
+        val chunkId = chunkOfEntity.remove(entity) ?: return
+
+        entitiesByChunk[chunkId]?.get(entity.guid.getType().value)?.remove(entity)
+
+        if (entity.guid.isPlayer()) {
+            getNeighborChunkIds(chunkId).forEach(::removePlayerFrom)
+        }
+    }
+
+    fun getChunkIdOf(entity: WorldObject): ChunkId? = chunkOfEntity[entity]
+
+    fun getChunkIdForPosition(position: Position): ChunkId {
         val cell = grid.getCellFromWorldPosition(position)
         return ChunkId(cell.x / chunkSize, cell.y / chunkSize)
-    }
-
-    fun registerEntity(entity: WorldObject, chunkId: ChunkId) {
-        val typeSets = getOrCreateEntitySets(chunkId)
-        typeSets[entity.guid.getType().value].add(entity)
-    }
-
-    fun unregisterEntity(entity: WorldObject, chunkId: ChunkId) {
-        entitiesByChunk[chunkId]?.get(entity.guid.getType().value)?.remove(entity)
-    }
-
-    fun onPlayerEntered(player: WorldObject) {
-        val newChunkId = getChunkIdForPosition(player.position)
-        val nearbyChunks = getNeighborChunkIds(newChunkId)
-
-        for (chunk in nearbyChunks) {
-            incrementPlayerCount(chunk)
-            activateChunk(chunk)
-        }
-    }
-
-    fun onPlayerLeft(player: WorldObject) {
-        val oldChunkId = player.cachedChunkId ?: return
-        val nearbyChunks = getNeighborChunkIds(oldChunkId)
-
-        for (chunk in nearbyChunks) {
-            decrementPlayerCount(chunk)
-        }
-    }
-
-    fun onPlayerChunkChanged(oldChunkId: ChunkId, newChunkId: ChunkId) {
-        val oldNearby = getNeighborChunkIds(oldChunkId)
-        val newNearby = getNeighborChunkIds(newChunkId)
-
-        val chunksLost = oldNearby - newNearby.toSet()
-        val chunksGained = newNearby - oldNearby.toSet()
-
-        for (chunk in chunksLost) {
-            decrementPlayerCount(chunk)
-        }
-
-        for (chunk in chunksGained) {
-            incrementPlayerCount(chunk)
-            activateChunk(chunk)
-        }
     }
 
     /**
@@ -97,6 +104,7 @@ class ChunkManager(
             for (entity in entities) {
                 grid.removeWorldObject(entity)
                 entity.isInWorld = false
+                chunkOfEntity.remove(entity)
                 despawned.add(entity)
             }
             entities.clear()
@@ -147,15 +155,12 @@ class ChunkManager(
         return state is ChunkState.Active || state is ChunkState.ShuttingDown
     }
 
-    private fun activateChunk(chunkId: ChunkId) {
+    private fun addPlayerTo(chunkId: ChunkId) {
+        playerCountPerChunk[chunkId] = (playerCountPerChunk[chunkId] ?: 0) + 1
         chunkStates[chunkId] = ChunkState.Active
     }
 
-    private fun incrementPlayerCount(chunkId: ChunkId) {
-        playerCountPerChunk[chunkId] = (playerCountPerChunk[chunkId] ?: 0) + 1
-    }
-
-    private fun decrementPlayerCount(chunkId: ChunkId) {
+    private fun removePlayerFrom(chunkId: ChunkId) {
         val count = (playerCountPerChunk[chunkId] ?: 0) - 1
 
         if (count <= 0) {

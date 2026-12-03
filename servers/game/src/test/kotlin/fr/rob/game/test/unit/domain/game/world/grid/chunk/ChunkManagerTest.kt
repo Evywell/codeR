@@ -141,7 +141,7 @@ class ChunkManagerTest {
             val player = objectBuilder.createPlayer()
             worldBuilder.addIntoInstance(player, instance, posInChunk00())
 
-            chunkManager.onPlayerLeft(player)
+            chunkManager.remove(player)
 
             val neighbors = chunkManager.getNeighborChunkIds(ChunkId(0, 0))
             for (chunk in neighbors) {
@@ -156,7 +156,7 @@ class ChunkManagerTest {
             worldBuilder.addIntoInstance(player1, instance, posInChunk00())
             worldBuilder.addIntoInstance(player2, instance, posInChunk00Alt()) // same chunk (0,0), different cell
 
-            chunkManager.onPlayerLeft(player1)
+            chunkManager.remove(player1)
 
             // player2 still holds the chunk active
             assertEquals(ChunkState.Active, chunkManager.getChunkState(ChunkId(0, 0)))
@@ -172,7 +172,7 @@ class ChunkManagerTest {
             val player = objectBuilder.createPlayer()
             worldBuilder.addIntoInstance(player, testInstance, posInChunk00())
 
-            cm.onPlayerLeft(player)
+            cm.remove(player)
             val chunkId = ChunkId(0, 0)
             assertTrue(cm.getChunkState(chunkId) is ChunkState.ShuttingDown)
 
@@ -197,7 +197,7 @@ class ChunkManagerTest {
             val player1 = objectBuilder.createPlayer()
             worldBuilder.addIntoInstance(player1, testInstance, posInChunk00())
 
-            cm.onPlayerLeft(player1)
+            cm.remove(player1)
             assertTrue(cm.getChunkState(ChunkId(0, 0)) is ChunkState.ShuttingDown)
 
             // New player enters the same chunk area
@@ -230,7 +230,7 @@ class ChunkManagerTest {
             val player = objectBuilder.createPlayer()
             worldBuilder.addIntoInstance(player, instance, posInChunk00())
 
-            chunkManager.onPlayerLeft(player)
+            chunkManager.remove(player)
 
             assertEquals(0, chunkManager.getPlayerCount(ChunkId(0, 0)))
         }
@@ -249,9 +249,9 @@ class ChunkManagerTest {
         }
 
         @Test
-        fun `onPlayerLeft uses cachedChunkId even if position has drifted`() {
-            // Regression: onPlayerLeft must decrement the chunk where the player
-            // was registered (cachedChunkId), not where position happens to be now.
+        fun `removing a player uses its registered chunk even if position has drifted`() {
+            // Regression: remove must decrement the chunk where the player
+            // was registered, not where position happens to be now.
             val player = objectBuilder.createPlayer()
             worldBuilder.addIntoInstance(player, instance, posInChunk00())
 
@@ -259,7 +259,7 @@ class ChunkManagerTest {
             // processed yet (e.g. a movement happened just before despawn).
             player.position = posInChunk33()
 
-            chunkManager.onPlayerLeft(player)
+            chunkManager.remove(player)
 
             // (0,0) and its neighbors must be decremented, NOT (3,3)'s neighbors.
             for (chunk in chunkManager.getNeighborChunkIds(ChunkId(0, 0))) {
@@ -282,7 +282,10 @@ class ChunkManagerTest {
             val oldChunkId = ChunkId(0, 0)
             val newChunkId = ChunkId(2, 2)
 
-            chunkManager.onPlayerChunkChanged(oldChunkId, newChunkId)
+            player.position = Position(15f, 15f, 0f, 0f) // cell (6,6) → chunk (2,2)
+            chunkManager.move(player)
+
+            assertEquals(newChunkId, chunkManager.getChunkIdOf(player))
 
             // New chunk's neighbors should be active
             val newNeighbors = chunkManager.getNeighborChunkIds(newChunkId)
@@ -336,21 +339,21 @@ class ChunkManagerTest {
             worldBuilder.addIntoInstance(unit, instance, posInChunk00Alt())
 
             // Player leaves → chunks start shutting down
-            chunkManager.onPlayerLeft(player)
+            chunkManager.remove(player)
 
             val activeGameObjects = chunkManager.getActiveEntitiesByType(ObjectGuid.GUID_TYPE.GAME_OBJECT).toList()
             assertTrue(activeGameObjects.contains(unit))
         }
 
         @Test
-        fun `unregistered entity is no longer returned`() {
+        fun `removed entity is no longer returned`() {
             val player = objectBuilder.createPlayer()
             worldBuilder.addIntoInstance(player, instance, posInChunk00())
 
             val unit = objectBuilder.createUnit()
             worldBuilder.addIntoInstance(unit, instance, posInChunk00Alt())
 
-            chunkManager.unregisterEntity(unit, unit.cachedChunkId!!)
+            chunkManager.remove(unit)
 
             val activeGameObjects = chunkManager.getActiveEntitiesByType(ObjectGuid.GUID_TYPE.GAME_OBJECT).toList()
             assertFalse(activeGameObjects.contains(unit))
