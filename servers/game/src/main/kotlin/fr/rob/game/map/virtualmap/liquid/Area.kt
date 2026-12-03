@@ -22,5 +22,5 @@ class Area(
     }
 
     private fun sign(x: Float, y: Float, vertex1: Point, vertex2: Point): Float =
-        (x - vertex2.x) * (vertex1.y - vertex2.y) - (vertex1.x - vertex2.x) * y - vertex2.y
+        (x - vertex2.x) * (vertex1.y - vertex2.y) - (vertex1.x - vertex2.x) * (y - vertex2.y)
 }
