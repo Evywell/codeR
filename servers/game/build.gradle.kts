@@ -18,15 +18,8 @@ dependencies {
 
     implementation("commons-beanutils:commons-beanutils:1.9.4")
 
-    implementation("com.tinder.statemachine:statemachine:0.2.0")
-
     implementation("com.google.protobuf:protobuf-java:4.33.1")
     implementation("com.google.protobuf:protobuf-java-util:4.33.1")
-
-    implementation("io.grpc:grpc-stub:1.77.0")
-    implementation("io.grpc:grpc-protobuf:1.77.0")
-    implementation("io.grpc:grpc-kotlin-stub:1.3.0")
-    runtimeOnly("io.grpc:grpc-netty-shaded:1.77.0")
 
     testImplementation(dependencies.project(mapOf("path" to ":core", "configuration" to "testOutput")))
     testImplementation("io.insert-koin:koin-test:3.2.1")
@@ -69,19 +62,5 @@ sourceSets {
 protobuf {
     protoc {
         artifact = "com.google.protobuf:protoc:3.25.3"
-    }
-
-    plugins {
-        create("grpc") {
-            artifact = "io.grpc:protoc-gen-grpc-java:1.77.0"
-        }
-    }
-
-    generateProtoTasks {
-        all().forEach { task ->
-            task.plugins {
-                create("grpc")
-            }
-        }
     }
 }
