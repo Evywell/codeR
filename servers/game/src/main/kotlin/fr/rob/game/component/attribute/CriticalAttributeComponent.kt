@@ -7,5 +7,6 @@ data class CriticalAttributeComponent(
     companion object {
         const val DEFAULT_BASE_CRITICAL_CHANCE = 100 // 1%
         const val DEFAULT_CRITICAL_CHANCE_REDUCTION = 0
+        const val MIN_CRITICAL_CHANCE = 100 // 1%
     }
 }

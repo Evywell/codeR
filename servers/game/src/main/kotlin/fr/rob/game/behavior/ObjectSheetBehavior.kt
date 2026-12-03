@@ -34,9 +34,7 @@ class ObjectSheetBehavior(private val rollEngine: RollEngineInterface) : Behavio
     }
 
     fun isCriticalHit(caster: WorldObject): Boolean {
-        // Here we use integer percentages where 100 = 1% and 1 = 0.01%
-        // It avoids to work with float values
-        // We roll 0-100 because we have at least 1% chance to do a critical strike
+        // Integer percentages: 10000 = 100%, 100 = 1%, 1 = 0.01% (avoids float values)
         val roll = rollEngine.roll(0, MAX_ROLL_FOR_PERCENTAGE)
 
         val baseCriticalChance = caster.getComponent<CriticalAttributeComponent>()?.baseCriticalChance
@@ -45,7 +43,7 @@ class ObjectSheetBehavior(private val rollEngine: RollEngineInterface) : Behavio
         val criticalChanceReduction = caster.getComponent<CriticalAttributeComponent>()?.criticalChanceReduction
             ?: CriticalAttributeComponent.DEFAULT_CRITICAL_CHANCE_REDUCTION
 
-        val criticalChance = max(CriticalAttributeComponent.DEFAULT_CRITICAL_CHANCE_REDUCTION, baseCriticalChance - criticalChanceReduction)
+        val criticalChance = max(CriticalAttributeComponent.MIN_CRITICAL_CHANCE, baseCriticalChance - criticalChanceReduction)
 
         return roll <= criticalChance
     }
