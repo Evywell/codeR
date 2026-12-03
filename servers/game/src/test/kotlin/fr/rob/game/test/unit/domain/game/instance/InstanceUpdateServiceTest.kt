@@ -131,7 +131,7 @@ class InstanceUpdateServiceTest {
             worldBuilder.addIntoInstance(unit, instance, posInChunk00Alt())
 
             val cm = instanceManager.getChunkManager(instance.id)
-            cm.onPlayerLeft(player)
+            cm.remove(player)
 
             service.update(instance, 20, eventDispatcher)
 
@@ -215,7 +215,7 @@ class InstanceUpdateServiceTest {
             val unit = objectBuilder.createUnit()
             worldBuilder.addIntoInstance(unit, instance, posInChunk00Alt())
 
-            cm.onPlayerLeft(player)
+            cm.remove(player)
             assertTrue(unit.isInWorld)
 
             // Tick enough to expire the shutdown
@@ -251,7 +251,7 @@ class InstanceUpdateServiceTest {
         }
 
         @Test
-        fun `player removal triggers onPlayerLeft on chunk manager`() {
+        fun `player removal releases its chunks on the chunk manager`() {
             val instance = buildTestInstance()
             val player = objectBuilder.createPlayer()
             worldBuilder.addIntoInstance(player, instance, posInChunk00())
@@ -294,7 +294,7 @@ class InstanceUpdateServiceTest {
             assertTrue(unit.isInWorld)
 
             // Player leaves → shutdown timer starts at 200ms
-            cm.onPlayerLeft(player)
+            cm.remove(player)
 
             // Tick 2: 200 → 150ms, still shutting down, entities ticked
             service.update(instance, 50, eventDispatcher)
@@ -336,12 +336,12 @@ class InstanceUpdateServiceTest {
 
             val player = objectBuilder.createPlayer()
             worldBuilder.addIntoInstance(player, instance, posInChunk00())
-            assertEquals(ChunkId(0, 0), player.cachedChunkId)
+            assertEquals(ChunkId(0, 0), cm.getChunkIdOf(player))
 
             player.addBehavior(MoveOnUpdateBehavior(posInChunk33()))
             service.update(instance, 20, dispatcher)
 
-            assertEquals(ChunkId(3, 3), player.cachedChunkId)
+            assertEquals(ChunkId(3, 3), cm.getChunkIdOf(player))
 
             val playersInNewChunk = cm.getActiveEntitiesByType(ObjectGuid.GUID_TYPE.PLAYER).toList()
             assertTrue(playersInNewChunk.contains(player))
@@ -359,12 +359,12 @@ class InstanceUpdateServiceTest {
 
             val unit = objectBuilder.createUnit()
             worldBuilder.addIntoInstance(unit, instance, posInChunk00Alt())
-            assertEquals(ChunkId(0, 0), unit.cachedChunkId)
+            assertEquals(ChunkId(0, 0), cm.getChunkIdOf(unit))
 
             unit.addBehavior(MoveOnUpdateBehavior(posInChunk10()))
             service.update(instance, 20, dispatcher)
 
-            assertEquals(ChunkId(1, 0), unit.cachedChunkId)
+            assertEquals(ChunkId(1, 0), cm.getChunkIdOf(unit))
 
             val activeUnits = cm.getActiveEntitiesByType(ObjectGuid.GUID_TYPE.GAME_OBJECT).toList()
             assertTrue(activeUnits.contains(unit))
@@ -378,7 +378,7 @@ class InstanceUpdateServiceTest {
             val movingPlayer = objectBuilder.createPlayer()
             worldBuilder.addIntoInstance(movingPlayer, instance, posInChunk00())
             // posInChunk33() is currently dormant — moving there forces a chunk
-            // mutation (`registerEntity` + `activateChunk`) mid-iteration.
+            // mutation (entity moved + chunk activated) mid-iteration.
             movingPlayer.addBehavior(MoveOnUpdateBehavior(posInChunk33()))
 
             val secondPlayer = objectBuilder.createPlayer()
@@ -389,7 +389,7 @@ class InstanceUpdateServiceTest {
             // Must not throw.
             service.update(instance, 20, dispatcher)
 
-            assertEquals(ChunkId(3, 3), movingPlayer.cachedChunkId)
+            assertEquals(ChunkId(3, 3), instanceManager.getChunkManager(instance.id).getChunkIdOf(movingPlayer))
             assertEquals(
                 1,
                 secondSpy.tickCount,

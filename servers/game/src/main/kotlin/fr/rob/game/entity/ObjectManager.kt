@@ -41,37 +41,18 @@ class ObjectManager(
         instance.pushEvent(AddedIntoWorldEvent(worldObject))
         instance.grid.addWorldObject(worldObject)
 
-        val chunkManager = instanceManager.getChunkManager(instance.id)
-        val chunkId = chunkManager.getChunkIdForPosition(position)
-        worldObject.cachedChunkId = chunkId
-        chunkManager.registerEntity(worldObject, chunkId)
-
-        if (worldObject.guid.isPlayer()) {
-            chunkManager.onPlayerEntered(worldObject)
-        }
+        instanceManager.getChunkManager(instance.id).add(worldObject)
     }
 
     /**
      * Chunks catch up with the grid only when the WorldObjectMovedEvent is dispatched.
+     *
+     * @throws IllegalStateException when the object is in world but was not added with addEntityIntoInstance
      */
     fun relocate(worldObject: WorldObject) {
         if (!worldObject.isInWorld) return
 
-        val chunkManager = instanceManager.getChunkManager(worldObject.mapInstance.id)
-        val newChunkId = chunkManager.getChunkIdForPosition(worldObject.position)
-        val oldChunkId = checkNotNull(worldObject.cachedChunkId) {
-            "World object ${worldObject.guid.getRawValue()} is in world but not registered in a chunk: add it with addEntityIntoInstance"
-        }
-
-        if (oldChunkId == newChunkId) return
-
-        chunkManager.unregisterEntity(worldObject, oldChunkId)
-        worldObject.cachedChunkId = newChunkId
-        chunkManager.registerEntity(worldObject, newChunkId)
-
-        if (worldObject.guid.isPlayer()) {
-            chunkManager.onPlayerChunkChanged(oldChunkId, newChunkId)
-        }
+        instanceManager.getChunkManager(worldObject.mapInstance.id).move(worldObject)
     }
 
     /**
@@ -79,17 +60,8 @@ class ObjectManager(
      */
     fun removeFromInstance(worldObject: WorldObject) {
         val instance = worldObject.mapInstance
-        val chunkManager = instanceManager.getChunkManager(instance.id)
 
-        if (worldObject.guid.isPlayer()) {
-            chunkManager.onPlayerLeft(worldObject)
-        }
-
-        val chunkId = worldObject.cachedChunkId
-        if (chunkId != null) {
-            chunkManager.unregisterEntity(worldObject, chunkId)
-        }
-
+        instanceManager.getChunkManager(instance.id).remove(worldObject)
         instance.grid.removeWorldObject(worldObject)
     }
 
