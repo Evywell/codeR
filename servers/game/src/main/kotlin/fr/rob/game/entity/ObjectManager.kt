@@ -34,9 +34,7 @@ class ObjectManager(
     }
 
     fun addEntityIntoInstance(worldObject: WorldObject, instance: MapInstance, position: Position) {
-        worldObject.mapInstance = instance
-        worldObject.position = position
-        worldObject.isInWorld = true
+        worldObject.enterInstance(instance, position)
 
         instance.pushEvent(AddedIntoWorldEvent(worldObject))
         instance.grid.addWorldObject(worldObject)
