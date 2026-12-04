@@ -3,14 +3,10 @@ package fr.rob.game.test.unit.domain.spell
 import fr.rob.game.entity.visibility.VisibilityService
 import fr.rob.game.behavior.ObjectSheetBehavior
 import fr.rob.game.component.resource.HealthComponent
-import fr.rob.game.entity.ObjectManager
 import fr.rob.game.entity.Position
 import fr.rob.game.entity.guid.ObjectGuid
 import fr.rob.game.entity.guid.ObjectGuidGenerator
-import fr.rob.game.instance.InstanceManager
 import fr.rob.game.instance.InstanceUpdateService
-import fr.rob.game.map.grid.GridBuilder
-import fr.rob.game.map.grid.GridConstraintChecker
 import fr.rob.game.spell.SpellBook
 import fr.rob.game.spell.SpellCasterTrait
 import fr.rob.game.test.unit.tools.RiggedDiceEngine
@@ -24,14 +20,11 @@ abstract class SpellCasterEnvironmentBaseTest {
     protected val targetRiggedDiceEngine = RiggedDiceEngine()
     protected val worldBuilder = WorldBuilder()
     protected val instance = worldBuilder.buildBasicWorld()
-    private val testInstanceManager = InstanceManager(GridBuilder(GridConstraintChecker())).also { im ->
-        im.registerChunkManager(instance.id, worldBuilder.getChunkManager(instance.id)!!)
-    }
-    protected val instanceUpdateService = InstanceUpdateService(testInstanceManager, ObjectManager(ObjectGuidGenerator(), testInstanceManager), VisibilityService())
+    protected val instanceUpdateService = InstanceUpdateService(worldBuilder.instanceManager, worldBuilder.objectManager, VisibilityService())
 
     private lateinit var spellBook: SpellBook
     private val guidGenerator = ObjectGuidGenerator()
-    private val objectManager = ObjectManager(guidGenerator, testInstanceManager)
+    private val objectManager = worldBuilder.objectManager
     private var entryGuid: UInt = 1u
 
     @BeforeEach

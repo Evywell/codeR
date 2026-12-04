@@ -1,6 +1,5 @@
 package fr.rob.game.test.unit.domain.game.instance
 
-import fr.rob.game.entity.ObjectManager
 import fr.rob.game.entity.visibility.VisibilityService
 import fr.rob.game.behavior.BehaviorInterface
 import fr.rob.game.entity.Position
@@ -9,11 +8,8 @@ import fr.rob.game.entity.WorldObject
 import fr.rob.game.entity.guid.ObjectGuid
 import fr.rob.game.entity.guid.ObjectGuidGenerator
 import fr.rob.game.event.ListEventDispatcher
-import fr.rob.game.instance.InstanceManager
 import fr.rob.game.instance.InstanceUpdateService
 import fr.rob.game.instance.MapInstance
-import fr.rob.game.map.grid.GridBuilder
-import fr.rob.game.map.grid.GridConstraintChecker
 import fr.rob.game.map.grid.chunk.ChunkId
 import fr.rob.game.map.grid.chunk.ChunkManager
 import fr.rob.game.map.grid.chunk.ChunkState
@@ -37,8 +33,8 @@ import org.junit.jupiter.api.Test
 class InstanceUpdateServiceTest {
 
     private val worldBuilder = WorldBuilder()
-    private val instanceManager = createTestInstanceManager()
-    private val objectManager = ObjectManager(ObjectGuidGenerator(), instanceManager)
+    private val instanceManager = worldBuilder.instanceManager
+    private val objectManager = worldBuilder.objectManager
     private val service = InstanceUpdateService(instanceManager, objectManager, VisibilityService())
     private val eventDispatcher = VoidEventDispatcher()
     private val objectBuilder = DummyWorldObjectBuilder(ObjectGuidGenerator())
@@ -56,30 +52,13 @@ class InstanceUpdateServiceTest {
 
         /** Cell (3,0) → chunk (1,0) */
         fun posInChunk10() = Position(-15f, -45f, 0f, 0f)
-
-        private fun createTestInstanceManager(): InstanceManager {
-            return InstanceManager(GridBuilder(GridConstraintChecker()))
-        }
     }
 
-    /**
-     * Builds an instance using WorldBuilder's basic world and registers its
-     * chunk manager in the test InstanceManager.
-     */
-    private fun buildTestInstance(): MapInstance {
-        val instance = worldBuilder.buildBasicWorld()
-        val chunkManager = worldBuilder.getChunkManager(instance.id)!!
-        instanceManager.registerChunkManager(instance.id, chunkManager)
-        return instance
-    }
+    private fun buildTestInstance(): MapInstance = worldBuilder.buildBasicWorld()
 
-    private fun buildCustomInstance(
-        grid: fr.rob.game.map.grid.Grid,
-        cm: ChunkManager,
-    ): MapInstance {
-        val instance = worldBuilder.buildInstanceWithChunkManager(grid, cm)
-        instanceManager.registerChunkManager(instance.id, cm)
-        return instance
+    private fun buildCustomInstance(shutdownMs: Int): Pair<MapInstance, ChunkManager> {
+        val instance = worldBuilder.buildBasicWorld(instanceId = 99, shutdownMs = shutdownMs)
+        return instance to instanceManager.getChunkManager(instance.id)
     }
 
     // ──────────────────────────────────────────────
@@ -205,9 +184,7 @@ class InstanceUpdateServiceTest {
         @Test
         fun `entities are despawned when shutdown timer expires during update`() {
             val shutdownMs = 100
-            val grid = GridBuilder(GridConstraintChecker()).buildGrid(10, 100, 100)
-            val cm = ChunkManager(grid, 3, shutdownMs)
-            val instance = buildCustomInstance(grid, cm)
+            val (instance, cm) = buildCustomInstance(shutdownMs)
 
             val player = objectBuilder.createPlayer()
             worldBuilder.addIntoInstance(player, instance, posInChunk00())
@@ -276,9 +253,7 @@ class InstanceUpdateServiceTest {
         @Test
         fun `multiple ticks with player enter, entity tick, player leave, shutdown, and despawn`() {
             val shutdownMs = 200
-            val grid = GridBuilder(GridConstraintChecker()).buildGrid(10, 100, 100)
-            val cm = ChunkManager(grid, 3, shutdownMs)
-            val instance = buildCustomInstance(grid, cm)
+            val (instance, cm) = buildCustomInstance(shutdownMs)
 
             val player = objectBuilder.createPlayer()
             worldBuilder.addIntoInstance(player, instance, posInChunk00())

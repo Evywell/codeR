@@ -7,9 +7,6 @@ import fr.rob.game.entity.guid.ObjectGuidGenerator
 import fr.rob.game.entity.notifier.WorldObjectUpdatedNotifier
 import fr.rob.game.entity.visibility.VisibilityService
 import fr.rob.game.instance.MapInstance
-import fr.rob.game.map.grid.GridBuilder
-import fr.rob.game.map.grid.GridConstraintChecker
-import fr.rob.game.map.grid.chunk.ChunkManager
 import fr.rob.game.player.Player
 import fr.rob.game.player.message.MovementHeartbeatMessage
 import fr.rob.game.player.message.NearbyObjectMessage
@@ -30,10 +27,7 @@ class VisibilityServiceTest {
     private val service = VisibilityService()
 
     // 400x400 zone centered on 0, so objects can be far beyond the leave radius
-    private val instance: MapInstance = run {
-        val grid = GridBuilder(GridConstraintChecker()).buildGrid(10, 400, 400)
-        worldBuilder.buildInstanceWithChunkManager(grid, ChunkManager(grid, ChunkManager.DEFAULT_CHUNK_SIZE, ChunkManager.DEFAULT_SHUTDOWN_DURATION_MS))
-    }
+    private val instance: MapInstance = worldBuilder.buildBasicWorld(zoneSize = 400)
 
     private class Client(val player: Player, val sender: StoreMessageSender) {
         fun created(): List<ObjectGuid> = bodies<NearbyObjectMessage>().map { it.objectId }

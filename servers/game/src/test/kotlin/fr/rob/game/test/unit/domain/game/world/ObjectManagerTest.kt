@@ -7,11 +7,8 @@ import fr.rob.game.entity.WorldObject
 import fr.rob.game.entity.guid.ObjectGuid
 import fr.rob.game.entity.guid.ObjectGuidGenerator
 import fr.rob.game.instance.InstanceManager
-import fr.rob.game.instance.MapInstance
-import fr.rob.game.map.grid.Grid
 import fr.rob.game.map.grid.GridBuilder
 import fr.rob.game.map.grid.GridConstraintChecker
-import fr.rob.game.map.grid.chunk.ChunkManager
 import fr.rob.game.map.Map
 import fr.rob.game.map.MapInfo
 import fr.rob.game.map.ZoneInfo
@@ -36,12 +33,7 @@ class ObjectManagerTest {
         val om = getObjectManager()
         val mapInfo = MapInfo("A testing map", 200, 200)
         val zoneInfo = ZoneInfo("A testing zone", 100, 100, 0f, 0f)
-        val map = Map(1, 1, mapInfo, zoneInfo)
-        val gridBuilder = GridBuilder(GridConstraintChecker())
-        val grid = gridBuilder.buildGrid(10, zoneInfo.width, zoneInfo.height)
-        val chunkManager = ChunkManager(grid, ChunkManager.DEFAULT_CHUNK_SIZE)
-        val instance = MapInstance(13, map, grid)
-        testInstanceManager.registerChunkManager(instance.id, chunkManager)
+        val instance = testInstanceManager.create(13, Map(1, 1, mapInfo, zoneInfo))
         val position = Position(10f, 0f, 15f, 0f)
         val lowGuid = ObjectGuid.LowGuid(1u, 1u)
 
@@ -64,11 +56,7 @@ class ObjectManagerTest {
         // Arrange
         val om = getObjectManager()
         val mapInfo = MapInfo("A testing map", 200, 200)
-        val map = Map(1, 1, mapInfo, zoneInfo)
-        val grid = Grid(100, 100, 10, emptyArray())
-        val chunkManager = ChunkManager(grid, ChunkManager.DEFAULT_CHUNK_SIZE)
-        val instance = MapInstance(13, map, grid)
-        testInstanceManager.registerChunkManager(instance.id, chunkManager)
+        val instance = testInstanceManager.create(13, Map(1, 1, mapInfo, zoneInfo))
         val lowGuid = ObjectGuid.LowGuid(1u, 1u)
 
         // Act & Assert
