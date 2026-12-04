@@ -6,7 +6,6 @@ import fr.rob.game.entity.WorldObject
 import fr.rob.game.entity.guid.ObjectGuidGenerator
 import fr.rob.game.instance.InstanceManager
 import fr.rob.game.instance.MapInstance
-import fr.rob.game.map.grid.Grid
 import fr.rob.game.map.grid.GridBuilder
 import fr.rob.game.map.grid.GridConstraintChecker
 import fr.rob.game.map.grid.chunk.ChunkManager
@@ -21,33 +20,18 @@ class WorldBuilder(
     val instanceManager = InstanceManager(GridBuilder(GridConstraintChecker()))
     val objectManager = ObjectManager(ObjectGuidGenerator(), instanceManager)
 
-    fun buildBasicWorld(): MapInstance {
-        val mapInfo = MapInfo("A testing map", 200, 200)
-        val zoneInfo = ZoneInfo("A testing zone", 100, 100, 0f, 0f)
-        val map = Map(1, 1, mapInfo, zoneInfo)
-        val gridBuilder = GridBuilder(GridConstraintChecker())
-        val grid = gridBuilder.buildGrid(10, zoneInfo.width, zoneInfo.height)
-        val chunkManager = ChunkManager(grid, chunkSize, shutdownMs)
-
-        val instance = MapInstance(13, map, grid)
-        instanceManager.registerChunkManager(instance.id, chunkManager)
-
-        return instance
-    }
-
-    fun buildInstanceWithChunkManager(
-        grid: Grid,
-        chunkManager: ChunkManager,
-        instanceId: Int = 99,
+    /**
+     * Zone of zoneSize x zoneSize centered on the world origin, with 10m cells.
+     */
+    fun buildBasicWorld(
+        instanceId: Int = 13,
+        zoneSize: Int = 100,
+        shutdownMs: Int = this.shutdownMs,
     ): MapInstance {
-        val mapInfo = MapInfo("Test map", 200, 200)
-        val zoneInfo = ZoneInfo("Test zone", 100, 100, 0f, 0f)
-        val map = Map(1, 1, mapInfo, zoneInfo)
+        val mapInfo = MapInfo("A testing map", zoneSize * 2, zoneSize * 2)
+        val zoneInfo = ZoneInfo("A testing zone", zoneSize, zoneSize, 0f, 0f)
 
-        val instance = MapInstance(instanceId, map, grid)
-        instanceManager.registerChunkManager(instanceId, chunkManager)
-
-        return instance
+        return instanceManager.create(instanceId, Map(1, 1, mapInfo, zoneInfo), chunkSize, shutdownMs)
     }
 
     fun addIntoInstance(worldObject: WorldObject, instance: MapInstance, position: Position) {

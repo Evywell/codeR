@@ -3,10 +3,7 @@ package fr.rob.game.test.unit.domain.game.world.grid.chunk
 import fr.rob.game.entity.Position
 import fr.rob.game.entity.guid.ObjectGuid
 import fr.rob.game.entity.guid.ObjectGuidGenerator
-import fr.rob.game.map.grid.GridBuilder
-import fr.rob.game.map.grid.GridConstraintChecker
 import fr.rob.game.map.grid.chunk.ChunkId
-import fr.rob.game.map.grid.chunk.ChunkManager
 import fr.rob.game.map.grid.chunk.ChunkState
 import fr.rob.game.test.unit.tools.DummyWorldObjectBuilder
 import fr.rob.game.test.unit.tools.WorldBuilder
@@ -31,9 +28,8 @@ import org.junit.jupiter.api.Test
 class ChunkManagerTest {
 
     private val worldBuilder = WorldBuilder()
-    private val grid = GridBuilder(GridConstraintChecker()).buildGrid(10, 100, 100)
-    private val chunkManager = ChunkManager(grid, ChunkManager.DEFAULT_CHUNK_SIZE)
-    private val instance = worldBuilder.buildInstanceWithChunkManager(grid, chunkManager, 13)
+    private val instance = worldBuilder.buildBasicWorld()
+    private val chunkManager = worldBuilder.getChunkManager(instance.id)
     private val objectBuilder = DummyWorldObjectBuilder(ObjectGuidGenerator())
 
     companion object {
@@ -165,10 +161,8 @@ class ChunkManagerTest {
         @Test
         fun `shutdown timer ticks down and transitions to dormant`() {
             val shutdownMs = 1000
-            val testGrid = GridBuilder(GridConstraintChecker()).buildGrid(10, 100, 100)
-            val cm = ChunkManager(testGrid, 3, shutdownMs)
-
-            val testInstance = worldBuilder.buildInstanceWithChunkManager(testGrid, cm)
+            val testInstance = worldBuilder.buildBasicWorld(instanceId = 99, shutdownMs = shutdownMs)
+            val cm = worldBuilder.getChunkManager(testInstance.id)
             val player = objectBuilder.createPlayer()
             worldBuilder.addIntoInstance(player, testInstance, posInChunk00())
 
@@ -190,10 +184,8 @@ class ChunkManagerTest {
         @Test
         fun `reactivating a shutting-down chunk cancels the shutdown`() {
             val shutdownMs = 5000
-            val testGrid = GridBuilder(GridConstraintChecker()).buildGrid(10, 100, 100)
-            val cm = ChunkManager(testGrid, 3, shutdownMs)
-
-            val testInstance = worldBuilder.buildInstanceWithChunkManager(testGrid, cm)
+            val testInstance = worldBuilder.buildBasicWorld(instanceId = 99, shutdownMs = shutdownMs)
+            val cm = worldBuilder.getChunkManager(testInstance.id)
             val player1 = objectBuilder.createPlayer()
             worldBuilder.addIntoInstance(player1, testInstance, posInChunk00())
 

@@ -9,43 +9,32 @@ class InstanceManager(private val gridBuilder: GridBuilder) {
     private val instances = ArrayList<MapInstance>()
     private val chunkManagers = mutableMapOf<Int, ChunkManager>()
 
-    fun create(id: Int, map: Map): MapInstance {
+    fun create(
+        id: Int,
+        map: Map,
+        chunkSize: Int = ChunkManager.DEFAULT_CHUNK_SIZE,
+        shutdownDurationMs: Int = ChunkManager.DEFAULT_SHUTDOWN_DURATION_MS,
+    ): MapInstance {
         val grid = gridBuilder.buildGrid(GridBuilder.DEFAULT_CELL_SIZE, map.zoneInfo.width, map.zoneInfo.height)
-        val chunkManager = ChunkManager(grid, ChunkManager.DEFAULT_CHUNK_SIZE)
 
         val instance = MapInstance(id, map, grid)
         instances.add(instance)
-        registerChunkManager(id, chunkManager)
+        chunkManagers[id] = ChunkManager(grid, chunkSize, shutdownDurationMs)
 
         return instance
     }
 
+    /**
+     * @throws InstanceNotFoundException
+     */
     fun getChunkManager(instanceId: Int): ChunkManager =
-        chunkManagers[instanceId] ?: throw RuntimeException("No ChunkManager for instance $instanceId")
+        chunkManagers[instanceId] ?: throw InstanceNotFoundException("No instance with id $instanceId")
 
-    fun registerChunkManager(instanceId: Int, chunkManager: ChunkManager) {
-        chunkManagers[instanceId] = chunkManager
-    }
-
-    fun retrieve(id: Int): MapInstance {
-        for (instance in instances) {
-            if (instance.id == id) {
-                return instance
-            }
-        }
-
-        throw RuntimeException("Cannot find instance with id $id")
-    }
-
-    fun retrieveByMap(mapId: Int, zoneId: Int): MapInstance {
-        for (instance in instances) {
-            if (instance.map.id == mapId && instance.map.zoneId == zoneId) {
-                return instance
-            }
-        }
-
-        throw RuntimeException("Cannot retrieve instance for map=$mapId zone=$zoneId")
-    }
+    /**
+     * @throws InstanceNotFoundException
+     */
+    fun retrieve(id: Int): MapInstance =
+        instances.firstOrNull { it.id == id } ?: throw InstanceNotFoundException("No instance with id $id")
 
     fun getAllInstances(): List<MapInstance> = instances
 }
