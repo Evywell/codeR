@@ -103,7 +103,7 @@ class ChunkManager(
             val entities = typeSets[typeIndex]
             for (entity in entities) {
                 grid.removeWorldObject(entity)
-                entity.isInWorld = false
+                entity.leaveInstance()
                 chunkOfEntity.remove(entity)
                 despawned.add(entity)
             }

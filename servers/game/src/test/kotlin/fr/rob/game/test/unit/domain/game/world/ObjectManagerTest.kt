@@ -81,9 +81,7 @@ class ObjectManagerTest {
         val worldBuilder = WorldBuilder()
         val instance = worldBuilder.buildBasicWorld()
         val obj = WorldObject(ObjectGuidGenerator().createForPlayer(1))
-        obj.mapInstance = instance
-        obj.position = Position(-45f, -45f, 0f, 0f)
-        obj.isInWorld = true
+        obj.enterInstance(instance, Position(-45f, -45f, 0f, 0f))
         instance.grid.addWorldObject(obj)
 
         // Act & Assert

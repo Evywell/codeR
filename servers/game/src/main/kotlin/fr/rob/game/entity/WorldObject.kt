@@ -21,7 +21,9 @@ open class WorldObject(
     val guid: ObjectGuid,
 ) : DomainEventCarrierInterface {
     var isInWorld = false
+        private set
     lateinit var mapInstance: MapInstance
+        private set
     lateinit var position: Position
 
     var controlledByGameSession: GameSession? = null
@@ -86,9 +88,22 @@ open class WorldObject(
         return mapInstance.getWorldObjectCell(this)
     }
 
+    /**
+     * Only updates the object state: use ObjectManager.addEntityIntoInstance to put an object in the world.
+     */
+    fun enterInstance(instance: MapInstance, position: Position) {
+        mapInstance = instance
+        this.position = position
+        isInWorld = true
+    }
+
+    fun leaveInstance() {
+        isInWorld = false
+    }
+
     fun scheduleRemoveFromInstance() {
         mapInstance.scheduleRemoveFromInstance(this)
-        isInWorld = false
+        leaveInstance()
         scheduler.cancelAll()
     }
 
