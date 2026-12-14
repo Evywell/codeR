@@ -20,9 +20,7 @@ class VisibilityService {
      * Refreshes the visibility of every player of the instance that changed cell or whose refresh interval elapsed.
      */
     fun update(instance: MapInstance) {
-        val grid = instance.grid
-
-        grid.getObjectsByType(ObjectGuid.GUID_TYPE.PLAYER).forEach { worldObject ->
+        instance.objectsOf(ObjectGuid.GUID_TYPE.PLAYER).forEach { worldObject ->
             val player = worldObject as Player
 
             if (!player.isInWorld) {
@@ -30,7 +28,7 @@ class VisibilityService {
             }
 
             val visibility = player.getComponent<VisibilityComponent>() ?: VisibilityComponent().also { player.addComponent(it) }
-            val cell = grid.getRegisteredCell(player)
+            val cell = instance.getWorldObjectCell(player)
 
             if (visibility.initialized && cell == visibility.lastCell && !visibility.refreshDue) {
                 return@forEach
@@ -56,7 +54,7 @@ class VisibilityService {
         if (worldObject is Player) observersOf(worldObject) + worldObject else observersOf(worldObject)
 
     private fun observersOf(worldObject: WorldObject): List<Player> =
-        worldObject.mapInstance.grid.findObjectsInsideRadius(worldObject.position, LEAVE_RADIUS)
+        worldObject.mapInstance.findObjectsInsideRadius(worldObject.position, LEAVE_RADIUS)
             .filterIsInstance<Player>()
             .filter { it !== worldObject && it.getComponent<VisibilityComponent>()?.sees(worldObject.guid) == true }
 
@@ -69,7 +67,7 @@ class VisibilityService {
     }
 
     private fun refresh(player: Player, visibility: VisibilityComponent) {
-        val candidates = player.mapInstance.grid.findObjectsInsideRadius(player.position, LEAVE_RADIUS)
+        val candidates = player.mapInstance.findObjectsInsideRadius(player.position, LEAVE_RADIUS)
         val nowVisible = HashMap<ObjectGuid, WorldObject>()
 
         for (candidate in candidates) {

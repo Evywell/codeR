@@ -223,7 +223,7 @@ class InstanceUpdateServiceTest {
 
             service.update(instance, 20, eventDispatcher)
 
-            val found = instance.grid.findObjectByGuid(unit.guid)
+            val found = instance.findObjectByGuid(unit.guid)
             assertEquals(null, found)
         }
 

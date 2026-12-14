@@ -7,7 +7,6 @@ import fr.rob.game.entity.guid.ObjectGuid.LowGuid
 import fr.rob.game.entity.guid.ObjectGuidGenerator
 import fr.rob.game.instance.InstanceManager
 import fr.rob.game.instance.MapInstance
-import fr.rob.game.map.grid.Grid
 import fr.rob.game.map.Map
 
 class ObjectManager(
@@ -26,7 +25,7 @@ class ObjectManager(
             ObjectGuidGenerator.GuidInfo(lowGuid, ObjectGuid.GUID_TYPE.GAME_OBJECT),
         )
 
-        if (isObjectAlreadyInGrid(guid, instance.grid)) {
+        if (instance.findObjectByGuid(guid) != null) {
             return null
         }
 
@@ -37,7 +36,7 @@ class ObjectManager(
         worldObject.enterInstance(instance, position)
 
         instance.pushEvent(AddedIntoWorldEvent(worldObject))
-        instance.grid.addWorldObject(worldObject)
+        instance.addToGrid(worldObject)
 
         instanceManager.getChunkManager(instance.id).add(worldObject)
     }
@@ -60,11 +59,8 @@ class ObjectManager(
         val instance = worldObject.mapInstance
 
         instanceManager.getChunkManager(instance.id).remove(worldObject)
-        instance.grid.removeWorldObject(worldObject)
+        instance.removeFromGrid(worldObject)
     }
-
-    private fun isObjectAlreadyInGrid(guid: ObjectGuid, grid: Grid): Boolean =
-        grid.findObjectByGuid(guid) != null
 
     private fun createWorldObject(guid: ObjectGuid, instance: MapInstance, position: Position): WorldObject {
         val worldObject = WorldObject(guid)

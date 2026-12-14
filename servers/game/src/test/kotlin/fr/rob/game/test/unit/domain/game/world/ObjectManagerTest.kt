@@ -70,7 +70,7 @@ class ObjectManagerTest {
         val instance = worldBuilder.buildBasicWorld()
         val obj = WorldObject(ObjectGuidGenerator().createForPlayer(1))
         obj.enterInstance(instance, Position(-45f, -45f, 0f, 0f))
-        instance.grid.addWorldObject(obj)
+        instance.addToGrid(obj)
 
         // Act & Assert
         assertThrows(IllegalStateException::class.java) { worldBuilder.objectManager.relocate(obj) }

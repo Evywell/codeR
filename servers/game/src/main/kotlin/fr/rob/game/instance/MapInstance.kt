@@ -14,7 +14,7 @@ import fr.rob.game.map.Map
  * We use MapInstance instead of Instance to avoid confusion with the entity.
  * MapInstance is a pure data entity — no service dependencies, no business logic.
  */
-class MapInstance(val id: Int, val map: Map, val grid: Grid) : DomainEventCarrierInterface {
+class MapInstance(val id: Int, val map: Map, private val grid: Grid) : DomainEventCarrierInterface {
     private val objectsToRemove = ArrayList<WorldObject>()
     private val domainEventContainer = DomainEventContainer()
 
@@ -33,6 +33,31 @@ class MapInstance(val id: Int, val map: Map, val grid: Grid) : DomainEventCarrie
 
     fun findObjectsInsideRadius(origin: Position, radius: Float): List<WorldObject> = grid.findObjectsInsideRadius(origin, radius)
     fun findObjectByGuid(guid: ObjectGuid): WorldObject? = grid.findObjectByGuid(guid)
+    fun objectsOf(type: ObjectGuid.GUID_TYPE): List<WorldObject> = grid.getObjectsByType(type)
+    fun contains(position: Position): Boolean = grid.contains(position)
+
+    /**
+     * Use ObjectManager.addEntityIntoInstance to put an object in the world.
+     *
+     * @throws IllegalArgumentException when the object position is outside the grid
+     */
+    fun addToGrid(worldObject: WorldObject) {
+        grid.addWorldObject(worldObject)
+    }
+
+    /**
+     * Use WorldObject.setPosition to move an object.
+     */
+    fun relocateInGrid(worldObject: WorldObject) {
+        grid.relocateWorldObject(worldObject)
+    }
+
+    /**
+     * Use ObjectManager.removeFromInstance to remove an object from the world.
+     */
+    fun removeFromGrid(worldObject: WorldObject) {
+        grid.removeWorldObject(worldObject)
+    }
 
     fun getWorldObjectCell(worldObject: WorldObject): Cell {
         return grid.getRegisteredCell(worldObject) ?: grid.getCellFromWorldPosition(worldObject.position)
