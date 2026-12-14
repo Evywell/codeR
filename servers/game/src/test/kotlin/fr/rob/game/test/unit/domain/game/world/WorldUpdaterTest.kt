@@ -32,6 +32,7 @@ class WorldUpdaterTest {
             taskQueue,
             WorldObjectUpdatedNotifier(VisibilityService()),
             ObjectManager(ObjectGuidGenerator(), instanceManager),
+            VisibilityService(),
         )
         var updated = 0
         val failing = object : UpdatableInterface {

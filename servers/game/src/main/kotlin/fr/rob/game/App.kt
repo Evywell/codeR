@@ -14,6 +14,7 @@ import fr.rob.game.world.clock.GameClock
 import fr.rob.game.world.clock.WorldTime
 import fr.rob.game.entity.ObjectManager
 import fr.rob.game.entity.notifier.WorldObjectUpdatedNotifier
+import fr.rob.game.entity.visibility.VisibilityService
 import fr.rob.game.player.action.DisconnectedSessionProcessor
 import fr.rob.game.player.session.DisconnectedSessionQueue
 import fr.rob.game.config.GameConfig
@@ -41,6 +42,7 @@ class App(private val config: GameConfig) : KoinComponent {
     private val disconnectedSessionQueue: DisconnectedSessionQueue by inject()
     private val disconnectedSessionProcessor: DisconnectedSessionProcessor by inject()
     private val objectManager: ObjectManager by inject()
+    private val visibilityService: VisibilityService by inject()
     private val unityIntegration: UnityIntegration by inject()
 
     fun run() {
@@ -69,6 +71,7 @@ class App(private val config: GameConfig) : KoinComponent {
             disconnectedSessionQueue,
             disconnectedSessionProcessor,
             objectManager,
+            visibilityService,
         ).run(config.nodesConfig.nodeConfig)
     }
 
