@@ -154,14 +154,8 @@ open class WorldObject(
 
     fun hasComponent(type: KClass<*>): Boolean = components.containsKey(type)
 
-    fun getComponentTypes(): Set<KClass<*>> = components.keys
-
     fun addComponent(component: Any) {
         components[component::class] = component
-
-        if (this::mapInstance.isInitialized) {
-            mapInstance.grid.updateWorldObject(this)
-        }
     }
 
     override fun pushEvent(event: DomainEventInterface) {

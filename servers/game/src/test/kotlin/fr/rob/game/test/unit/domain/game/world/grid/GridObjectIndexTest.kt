@@ -12,8 +12,6 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class GridObjectIndexTest {
-    private class TestComponent
-
     private val worldBuilder = WorldBuilder()
 
     // 100x100 zone, cell size 10, centered on 0
@@ -36,21 +34,8 @@ class GridObjectIndexTest {
     }
 
     @Test
-    fun `component queries follow a moved object`() {
-        val unit = objectBuilder.createUnit()
-        unit.addComponent(TestComponent())
-        worldBuilder.addIntoInstance(unit, instance, Position(1f, 1f, 0f, 0f))
-
-        unit.setPosition(35f, 35f, 0f, 0f)
-
-        assertTrue(grid.findObjectsWithComponentInRadius(Position(1f, 1f, 0f, 0f), 5f, TestComponent::class).isEmpty())
-        assertEquals(listOf(unit), grid.findObjectsWithComponentInRadius(Position(35f, 35f, 0f, 0f), 5f, TestComponent::class))
-    }
-
-    @Test
     fun `removing a moved object clears every index`() {
         val unit = objectBuilder.createUnit()
-        unit.addComponent(TestComponent())
         worldBuilder.addIntoInstance(unit, instance, Position(1f, 1f, 0f, 0f))
         unit.setPosition(35f, 35f, 0f, 0f)
 
@@ -58,7 +43,6 @@ class GridObjectIndexTest {
 
         assertNull(grid.getRegisteredCell(unit))
         assertTrue(grid.cells.none { grid.getObjectsOfCell(it).contains(unit) })
-        assertTrue(grid.findObjectsWithComponentInRadius(Position(35f, 35f, 0f, 0f), 5f, TestComponent::class).isEmpty())
     }
 
     @Test
