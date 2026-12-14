@@ -87,9 +87,9 @@ class PlayerMoving : DatabaseTestApplication() {
         assertContainsMessage(messages) { container ->
             container.session.accountId == PlayerJoiningWorld.DEFAULT_TEST_ACCOUNT_ID &&
                 container.message.opcode == SMSG_MOVEMENT_HEARTBEAT &&
-                container.message.body is MovementHeartbeatMessage &&
-                (container.message.body as MovementHeartbeatMessage).objectId == ObjectGuid(1u, 1) &&
-                (container.message.body as MovementHeartbeatMessage).position == fr.rob.game.entity.Position(8f, -3f, 10f, 0.8f)
+                container.message is MovementHeartbeatMessage &&
+                (container.message as MovementHeartbeatMessage).objectId == ObjectGuid(1u, 1) &&
+                (container.message as MovementHeartbeatMessage).position == fr.rob.game.entity.Position(8f, -3f, 10f, 0.8f)
         }
     }
 

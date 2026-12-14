@@ -92,9 +92,9 @@ class PlayerCheatTeleport : DatabaseTestApplication() {
         assertContainsMessage(messages, arrayOf(
             { container -> container.session.accountId == PlayerJoiningWorld.DEFAULT_TEST_ACCOUNT_ID },
             { container -> container.message.opcode == SMSG_MOVEMENT_HEARTBEAT },
-            { container -> container.message.body is MovementHeartbeatMessage },
-            { container -> (container.message.body as MovementHeartbeatMessage).objectId == ObjectGuid(1u, 1) },
-            { container -> (container.message.body as MovementHeartbeatMessage).position == Position(8f, -6f, 3.3f, 0.6f) },
+            { container -> container.message is MovementHeartbeatMessage },
+            { container -> (container.message as MovementHeartbeatMessage).objectId == ObjectGuid(1u, 1) },
+            { container -> (container.message as MovementHeartbeatMessage).position == Position(8f, -6f, 3.3f, 0.6f) },
         ))
     }
 }

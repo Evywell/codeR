@@ -1,6 +1,7 @@
 package fr.rob.game.player.session
 
 import fr.rob.game.entity.WorldObject
+import fr.rob.game.player.message.GameMessageInterface
 import fr.rob.game.player.Player
 
 class GameSession(val accountId: Int, private val messageSender: SessionMessageSenderInterface) {
@@ -70,6 +71,6 @@ class GameSession(val accountId: Int, private val messageSender: SessionMessageS
     }
 
     fun send(message: GameMessageInterface) {
-        messageSender.send(this, message.createGameMessageHolder())
+        messageSender.send(this, message)
     }
 }

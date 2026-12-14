@@ -168,7 +168,7 @@ class UnitySplineMovementBrainTest {
         return sender
     }
 
-    private inline fun <reified T> StoreMessageSender.bodies(): List<T> = getMessages().map { it.message.body }.filterIsInstance<T>()
+    private inline fun <reified T> StoreMessageSender.bodies(): List<T> = getMessages().map { it.message }.filterIsInstance<T>()
 
     private fun moved(x: Float): ObjectMoved =
         ObjectMoved.newBuilder()

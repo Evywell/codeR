@@ -36,7 +36,7 @@ class ObserverBroadcastTest {
     private val instance: MapInstance = worldBuilder.buildBasicWorld(zoneSize = 400)
 
     private class Client(val player: Player, val sender: StoreMessageSender) {
-        inline fun <reified T> bodies(): List<T> = sender.getMessages().map { it.message.body }.filterIsInstance<T>()
+        inline fun <reified T> bodies(): List<T> = sender.getMessages().map { it.message }.filterIsInstance<T>()
     }
 
     private var nextPlayerId = 1

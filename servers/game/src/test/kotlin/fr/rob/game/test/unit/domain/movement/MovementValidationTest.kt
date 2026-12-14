@@ -65,7 +65,7 @@ class MovementValidationTest {
     private fun assertRejectedWithCorrection() {
         assertTrue(player.position.isSameHas(start), "position must not change, got ${player.position.x},${player.position.y},${player.position.z}")
 
-        val correction = messageSender.getMessages().single().message.body as MovementHeartbeatMessage
+        val correction = messageSender.getMessages().single().message as MovementHeartbeatMessage
         assertEquals(player.guid, correction.objectId)
         assertTrue(correction.position.isSameHas(start))
     }
