@@ -16,8 +16,6 @@ class Grid(val width: Int, val height: Int, val cellSize: Int, val cells: Array<
         WorldObjectContainer()
     }
 
-    private val gridComponent = GridComponent()
-
     // Objects of each cell, indexed like [cells]
     private val cellObjects = Array(cells.size) { LinkedHashSet<WorldObject>() }
 
@@ -80,15 +78,6 @@ class Grid(val width: Int, val height: Int, val cellSize: Int, val cells: Array<
     }
 
     /**
-     * Re-indexes the object components after they changed.
-     */
-    fun updateWorldObject(obj: WorldObject) {
-        val cell = objectCells[obj] ?: return
-
-        gridComponent.updateWorldObjectFromCell(obj, cell)
-    }
-
-    /**
      * Moves the object to the cell of its current position. A position outside the grid keeps the previous cell.
      */
     fun relocateWorldObject(obj: WorldObject) {
@@ -115,55 +104,15 @@ class Grid(val width: Int, val height: Int, val cellSize: Int, val cells: Array<
         val cell = objectCells.remove(obj) ?: return
 
         cellObjects[indexOf(cell)].remove(obj)
-        gridComponent.removeWorldObjectFromCell(obj, cell)
     }
 
     private fun registerInCell(obj: WorldObject, cell: Cell) {
         objectCells[obj] = cell
         cellObjects[indexOf(cell)].add(obj)
-        gridComponent.addWorldObjectToCell(obj, cell)
     }
 
     private fun unregisterFromCell(obj: WorldObject, cell: Cell) {
         cellObjects[indexOf(cell)].remove(obj)
-        gridComponent.removeWorldObjectFromCell(obj, cell)
-    }
-
-    fun findObjectsWithComponentInRadius(
-        origin: Position,
-        radius: Float,
-        componentType: kotlin.reflect.KClass<*>
-    ): List<WorldObject> {
-        val cells = cellsInRadius(origin, radius)
-
-        // Get pre-filtered objects from component index
-        val candidates = gridComponent.getObjectsWithComponentInCells(cells, componentType)
-
-        // Filter by actual distance
-        return candidates.filter { worldObject: WorldObject ->
-            isInsideRadius(origin, radius, worldObject.position)
-        }
-    }
-
-    fun findObjectsWithComponentsInRadius(
-        origin: Position,
-        radius: Float,
-        vararg componentTypes: kotlin.reflect.KClass<*>
-    ): List<WorldObject> {
-        if (componentTypes.isEmpty()) return emptyList()
-        if (componentTypes.size == 1) {
-            return findObjectsWithComponentInRadius(origin, radius, componentTypes[0])
-        }
-
-        val cells = cellsInRadius(origin, radius)
-
-        // Get pre-filtered objects from component index
-        val candidates = gridComponent.getObjectsWithComponentsInCells(cells, *componentTypes)
-
-        // Filter by actual distance
-        return candidates.filter { worldObject: WorldObject ->
-            isInsideRadius(origin, radius, worldObject.position)
-        }
     }
 
     private fun cellsInRadius(origin: Position, radius: Float): Array<Cell> =
