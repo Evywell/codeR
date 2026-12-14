@@ -6,7 +6,6 @@ import fr.rob.game.entity.WorldObject
 import fr.rob.game.entity.WorldObjectContainer
 import fr.rob.game.entity.guid.ObjectGuid
 import fr.rob.game.player.Player
-import fr.rob.game.map.grid.query.GridQuery
 import kotlin.math.ceil
 
 /**
@@ -63,10 +62,6 @@ class Grid(val width: Int, val height: Int, val cellSize: Int, val cells: Array<
         }
 
         return neighborCells.toTypedArray()
-    }
-
-    fun query(): GridQuery {
-        return GridQuery(this)
     }
 
     /**
