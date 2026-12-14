@@ -84,42 +84,42 @@ class PlayerJoiningWorld : DatabaseTestApplication() {
         assertContainsMessage(messages) { container ->
             container.session.accountId == DEFAULT_TEST_ACCOUNT_ID &&
                 container.message.opcode == SMSG_PLAYER_DESCRIPTION &&
-                container.message.body is PlayerDescriptionMessage &&
-                (container.message.body as PlayerDescriptionMessage).name == "Evy" &&
-                (container.message.body as PlayerDescriptionMessage).guid == ObjectGuid(1u, 1)
+                container.message is PlayerDescriptionMessage &&
+                (container.message as PlayerDescriptionMessage).name == "Evy" &&
+                (container.message as PlayerDescriptionMessage).guid == ObjectGuid(1u, 1)
         }
 
         assertContainsMessage(messages) { container ->
             container.session.accountId == DEFAULT_TEST_ACCOUNT_ID &&
                 container.message.opcode == SMSG_NEARBY_OBJECT_UPDATE &&
-                container.message.body is NearbyObjectMessage &&
-                (container.message.body as NearbyObjectMessage).objectId == getGuidFromLow(ObjectGuid.LowGuid(1u, 0u), ObjectGuid.GUID_TYPE.GAME_OBJECT) &&
-                (container.message.body as NearbyObjectMessage).position == Position(5f, 0f, 0f, 0f)
+                container.message is NearbyObjectMessage &&
+                (container.message as NearbyObjectMessage).objectId == getGuidFromLow(ObjectGuid.LowGuid(1u, 0u), ObjectGuid.GUID_TYPE.GAME_OBJECT) &&
+                (container.message as NearbyObjectMessage).position == Position(5f, 0f, 0f, 0f)
         }
 
         assertContainsMessage(messages) { container ->
             container.session.accountId == DEFAULT_TEST_ACCOUNT_ID &&
                 container.message.opcode == SMSG_NEARBY_OBJECT_UPDATE &&
-                container.message.body is NearbyObjectMessage &&
-                (container.message.body as NearbyObjectMessage).objectId == getGuidFromLow(ObjectGuid.LowGuid(2u, 0u), ObjectGuid.GUID_TYPE.GAME_OBJECT) &&
-                (container.message.body as NearbyObjectMessage).position == Position(6f, 0f, 0f, 0f)
+                container.message is NearbyObjectMessage &&
+                (container.message as NearbyObjectMessage).objectId == getGuidFromLow(ObjectGuid.LowGuid(2u, 0u), ObjectGuid.GUID_TYPE.GAME_OBJECT) &&
+                (container.message as NearbyObjectMessage).position == Position(6f, 0f, 0f, 0f)
         }
 
         assertContainsMessage(messages) { container ->
             container.session.accountId == DEFAULT_TEST_ACCOUNT_ID &&
                 container.message.opcode == SMSG_NEARBY_OBJECT_UPDATE &&
-                container.message.body is NearbyObjectMessage &&
-                (container.message.body as NearbyObjectMessage).objectId == ObjectGuid(1u, 1) &&
-                (container.message.body as NearbyObjectMessage).position == Position(0f, 0f, 0f, 0f)
+                container.message is NearbyObjectMessage &&
+                (container.message as NearbyObjectMessage).objectId == ObjectGuid(1u, 1) &&
+                (container.message as NearbyObjectMessage).position == Position(0f, 0f, 0f, 0f)
         }
 
         // Temp assert the straight spline movement generator is working
         assertContainsMessage(messages) { container ->
             container.session.accountId == DEFAULT_TEST_ACCOUNT_ID &&
                 container.message.opcode == SMSG_NEARBY_OBJECT_UPDATE &&
-                container.message.body is NearbyObjectMessage &&
-                (container.message.body as NearbyObjectMessage).objectId == getGuidFromLow(ObjectGuid.LowGuid(1u, 1u), ObjectGuid.GUID_TYPE.GAME_OBJECT) &&
-                (container.message.body as NearbyObjectMessage).position == Position(10f, 10f, 1f, 0f)
+                container.message is NearbyObjectMessage &&
+                (container.message as NearbyObjectMessage).objectId == getGuidFromLow(ObjectGuid.LowGuid(1u, 1u), ObjectGuid.GUID_TYPE.GAME_OBJECT) &&
+                (container.message as NearbyObjectMessage).position == Position(10f, 10f, 1f, 0f)
         }
     }
 
