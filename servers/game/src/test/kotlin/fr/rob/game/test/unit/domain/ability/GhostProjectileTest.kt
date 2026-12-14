@@ -38,7 +38,7 @@ class GhostProjectileTest {
         val projectile = GhostProjectile(position, target.guid, instance, 10f)
 
         projectile.update(500)
-        instance.grid.removeWorldObject(target)
+        worldBuilder.objectManager.removeFromInstance(target)
         target.position.x = 40f
         projectile.update(400)
         assertFalse(projectile.hasHitTarget())

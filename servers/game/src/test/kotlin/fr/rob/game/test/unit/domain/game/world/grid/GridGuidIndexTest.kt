@@ -29,7 +29,7 @@ class GridGuidIndexTest {
         val unit = objectBuilder.createUnit()
         worldBuilder.addIntoInstance(unit, instance, Position(1f, 1f, 0f, 0f))
 
-        instance.grid.removeWorldObject(unit)
+        worldBuilder.objectManager.removeFromInstance(unit)
 
         assertNull(instance.findObjectByGuid(unit.guid))
     }

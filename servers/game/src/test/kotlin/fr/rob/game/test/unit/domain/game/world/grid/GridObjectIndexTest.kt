@@ -1,10 +1,16 @@
 package fr.rob.game.test.unit.domain.game.world.grid
 
 import fr.rob.game.entity.Position
+import fr.rob.game.entity.WorldObject
 import fr.rob.game.entity.guid.ObjectGuidGenerator
+import fr.rob.game.instance.MapInstance
+import fr.rob.game.map.Map
+import fr.rob.game.map.MapInfo
+import fr.rob.game.map.ZoneInfo
 import fr.rob.game.map.grid.Cell
+import fr.rob.game.map.grid.GridBuilder
+import fr.rob.game.map.grid.GridConstraintChecker
 import fr.rob.game.test.unit.tools.DummyWorldObjectBuilder
-import fr.rob.game.test.unit.tools.WorldBuilder
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertNull
@@ -12,17 +18,21 @@ import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class GridObjectIndexTest {
-    private val worldBuilder = WorldBuilder()
-
     // 100x100 zone, cell size 10, centered on 0
-    private val instance = worldBuilder.buildBasicWorld()
-    private val grid = instance.grid
+    private val grid = GridBuilder(GridConstraintChecker()).buildGrid(GridBuilder.DEFAULT_CELL_SIZE, 100, 100)
+    private val instance = MapInstance(1, Map(1, 1, MapInfo("A testing map", 200, 200), ZoneInfo("A testing zone", 100, 100, 0f, 0f)), grid)
     private val objectBuilder = DummyWorldObjectBuilder(ObjectGuidGenerator())
+
+    // Grid only: no chunk, unlike ObjectManager.addEntityIntoInstance
+    private fun place(worldObject: WorldObject, position: Position) {
+        worldObject.enterInstance(instance, position)
+        instance.addToGrid(worldObject)
+    }
 
     @Test
     fun `an object moving to another cell is re-indexed`() {
         val unit = objectBuilder.createUnit()
-        worldBuilder.addIntoInstance(unit, instance, Position(1f, 1f, 0f, 0f))
+        place(unit, Position(1f, 1f, 0f, 0f))
         val startCell = grid.getRegisteredCell(unit)!!
 
         unit.setPosition(35f, 35f, 0f, 0f)
@@ -36,7 +46,7 @@ class GridObjectIndexTest {
     @Test
     fun `removing a moved object clears every index`() {
         val unit = objectBuilder.createUnit()
-        worldBuilder.addIntoInstance(unit, instance, Position(1f, 1f, 0f, 0f))
+        place(unit, Position(1f, 1f, 0f, 0f))
         unit.setPosition(35f, 35f, 0f, 0f)
 
         grid.removeWorldObject(unit)
@@ -48,7 +58,7 @@ class GridObjectIndexTest {
     @Test
     fun `a position outside the grid keeps the previous cell`() {
         val unit = objectBuilder.createUnit()
-        worldBuilder.addIntoInstance(unit, instance, Position(1f, 1f, 0f, 0f))
+        place(unit, Position(1f, 1f, 0f, 0f))
         val startCell = grid.getRegisteredCell(unit)
 
         unit.setPosition(Float.NaN, 1f, 0f, 0f)
@@ -61,9 +71,9 @@ class GridObjectIndexTest {
         val near = objectBuilder.createUnit()
         val twoCellsAway = objectBuilder.createUnit()
         val outside = objectBuilder.createUnit()
-        worldBuilder.addIntoInstance(near, instance, Position(1f, 1f, 0f, 0f))
-        worldBuilder.addIntoInstance(twoCellsAway, instance, Position(19f, 1f, 0f, 0f))
-        worldBuilder.addIntoInstance(outside, instance, Position(25f, 1f, 0f, 0f))
+        place(near, Position(1f, 1f, 0f, 0f))
+        place(twoCellsAway, Position(19f, 1f, 0f, 0f))
+        place(outside, Position(25f, 1f, 0f, 0f))
 
         val result = grid.findObjectsInsideRadius(Position(1f, 1f, 0f, 0f), 18f).toSet()
 
@@ -74,8 +84,8 @@ class GridObjectIndexTest {
     fun `players of a cell come from the cell index`() {
         val player = objectBuilder.createPlayer()
         val unit = objectBuilder.createUnit()
-        worldBuilder.addIntoInstance(player, instance, Position(1f, 1f, 0f, 0f))
-        worldBuilder.addIntoInstance(unit, instance, Position(2f, 2f, 0f, 0f))
+        place(player, Position(1f, 1f, 0f, 0f))
+        place(unit, Position(2f, 2f, 0f, 0f))
 
         val cell = grid.getRegisteredCell(player)!!
 

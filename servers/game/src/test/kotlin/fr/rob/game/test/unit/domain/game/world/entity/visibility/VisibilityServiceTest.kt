@@ -56,7 +56,7 @@ class VisibilityServiceTest {
 
     // The refresh interval is driven by each player's scheduler, ticked by the entity update
     private fun tick(deltaTime: Int = 0) {
-        instance.grid.getObjectsByType(ObjectGuid.GUID_TYPE.PLAYER).forEach { it.scheduler.update(deltaTime) }
+        instance.objectsOf(ObjectGuid.GUID_TYPE.PLAYER).forEach { it.scheduler.update(deltaTime) }
         service.update(instance)
     }
 
@@ -120,7 +120,7 @@ class VisibilityServiceTest {
         val client = player(Position(0f, 0f, 0f, 0f))
         tick()
 
-        instance.grid.removeWorldObject(mob)
+        worldBuilder.objectManager.removeFromInstance(mob)
         tick(VisibilityService.REFRESH_INTERVAL_MS)
 
         assertEquals(listOf(mob.guid), client.destroyed())

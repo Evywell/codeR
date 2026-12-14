@@ -43,7 +43,7 @@ class InstanceUpdateService(
         deltaTime: Int,
         eventDispatcher: DomainEventDispatcherInterface,
     ) {
-        instance.grid.getObjectsByType(ObjectGuid.GUID_TYPE.SCRIPTABLE_OBJECT).forEach {
+        instance.objectsOf(ObjectGuid.GUID_TYPE.SCRIPTABLE_OBJECT).forEach {
             it.onUpdate(deltaTime)
             dispatchWorldObjectEvents(it, eventDispatcher)
             it.onAfterUpdate()

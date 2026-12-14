@@ -111,7 +111,7 @@ class CombatTargetTest {
     @Test
     fun `combat stops when the target leaves the instance`() {
         CombatBehavior.engage(attacker, target)
-        instance.grid.removeWorldObject(target)
+        worldBuilder.objectManager.removeFromInstance(target)
 
         attacker.onUpdate(0)
 

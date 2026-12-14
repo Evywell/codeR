@@ -8,5 +8,5 @@ import fr.rob.game.entity.WorldObject
  */
 class MovementValidator {
     fun isValidDestination(mover: WorldObject, destination: Position): Boolean =
-        destination.orientation.isFinite() && mover.mapInstance.grid.contains(destination)
+        destination.orientation.isFinite() && mover.mapInstance.contains(destination)
 }

@@ -78,7 +78,7 @@ open class WorldObject(
         position.orientation = orientation
 
         if (this::mapInstance.isInitialized) {
-            mapInstance.grid.relocateWorldObject(this)
+            mapInstance.relocateInGrid(this)
         }
 
         pushEvent(WorldObjectMovedEvent(this))
