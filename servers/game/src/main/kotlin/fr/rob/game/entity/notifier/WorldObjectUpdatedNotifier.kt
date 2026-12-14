@@ -3,7 +3,6 @@ package fr.rob.game.entity.notifier
 import fr.rob.game.component.MovementComponent
 import fr.rob.game.entity.WorldObject
 import fr.rob.game.entity.visibility.VisibilityService
-import fr.rob.game.player.Player
 import fr.rob.game.player.message.MovementHeartbeatMessage
 
 /**
@@ -13,11 +12,7 @@ class WorldObjectUpdatedNotifier(
     private val visibilityService: VisibilityService,
 ) : WorldObjectVisitorInterface {
     override fun visit(gameObject: WorldObject) {
-        val playersToNotify = visibilityService.observersOf(gameObject).toMutableList()
-
-        if (gameObject is Player) {
-            playersToNotify.add(gameObject)
-        }
+        val playersToNotify = visibilityService.observersIncludingSelf(gameObject)
 
         val movement = gameObject.getComponent<MovementComponent>()?.movementInfo
 

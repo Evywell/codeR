@@ -50,9 +50,12 @@ class VisibilityService {
     }
 
     /**
-     * Players whose client knows the object.
+     * Players whose client knows the object, and the object itself when it is a player.
      */
-    fun observersOf(worldObject: WorldObject): List<Player> =
+    fun observersIncludingSelf(worldObject: WorldObject): List<Player> =
+        if (worldObject is Player) observersOf(worldObject) + worldObject else observersOf(worldObject)
+
+    private fun observersOf(worldObject: WorldObject): List<Player> =
         worldObject.mapInstance.grid.findObjectsInsideRadius(worldObject.position, LEAVE_RADIUS)
             .filterIsInstance<Player>()
             .filter { it !== worldObject && it.getComponent<VisibilityComponent>()?.sees(worldObject.guid) == true }

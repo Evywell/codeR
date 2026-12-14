@@ -4,6 +4,7 @@ import fr.rob.game.combat.ObjectSheetUpdatedListener
 import fr.rob.game.entity.ObjectManager
 import fr.rob.game.entity.movement.NotifyWorldObjectMovedListener
 import fr.rob.game.entity.notifier.WorldObjectUpdatedNotifier
+import fr.rob.game.entity.visibility.VisibilityService
 import fr.rob.game.event.ListEventDispatcher
 import fr.rob.game.instance.InstanceManager
 import fr.rob.game.instance.InstanceUpdateService
@@ -16,8 +17,9 @@ class World(
     private val instanceUpdateService: InstanceUpdateService,
     private val worldPacketQueue: WorldPacketQueue,
     private val worldTaskQueue: WorldTaskQueue,
-    private val worldObjectUpdatedNotifier: WorldObjectUpdatedNotifier,
-    private val objectManager: ObjectManager,
+    worldObjectUpdatedNotifier: WorldObjectUpdatedNotifier,
+    objectManager: ObjectManager,
+    visibilityService: VisibilityService,
 ) {
     private val eventDispatcher = ListEventDispatcher()
 
@@ -25,8 +27,8 @@ class World(
         eventDispatcher.attachListener(
             NotifyWorldObjectMovedListener(worldObjectUpdatedNotifier),
         )
-        eventDispatcher.attachListener(ObjectSheetUpdatedListener())
-        eventDispatcher.attachListener(NotifyAbilityStateUpdateListener())
+        eventDispatcher.attachListener(ObjectSheetUpdatedListener(visibilityService))
+        eventDispatcher.attachListener(NotifyAbilityStateUpdateListener(visibilityService))
         eventDispatcher.attachListener(ChunkTransitionListener(objectManager))
     }
 

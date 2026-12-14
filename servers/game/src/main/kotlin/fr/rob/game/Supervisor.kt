@@ -22,6 +22,7 @@ import fr.rob.game.world.clock.GameClock
 import fr.rob.game.world.clock.WorldTime
 import fr.rob.game.entity.ObjectManager
 import fr.rob.game.entity.notifier.WorldObjectUpdatedNotifier
+import fr.rob.game.entity.visibility.VisibilityService
 import fr.rob.game.player.action.DisconnectedSessionProcessor
 import fr.rob.game.player.session.DisconnectedSessionQueue
 import fr.rob.game.network.packet.BytesToMessageBuilder
@@ -44,6 +45,7 @@ class Supervisor(
     private val disconnectedSessionQueue: DisconnectedSessionQueue,
     private val disconnectedSessionProcessor: DisconnectedSessionProcessor,
     private val objectManager: ObjectManager,
+    private val visibilityService: VisibilityService,
 ) {
 
     fun run(nodeConfig: NodeConfig) {
@@ -66,7 +68,7 @@ class Supervisor(
         logger.info("Server started on port ${node.port}")
 
         thread(true) {
-            val world = World(instanceManager, instanceUpdateService, worldPacketQueue, worldTaskQueue, worldObjectUpdatedNotifier, objectManager)
+            val world = World(instanceManager, instanceUpdateService, worldPacketQueue, worldTaskQueue, worldObjectUpdatedNotifier, objectManager, visibilityService)
 
             val worldUpdater = WorldUpdater(
                 world,

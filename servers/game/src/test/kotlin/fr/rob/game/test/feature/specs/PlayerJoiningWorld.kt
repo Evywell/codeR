@@ -22,6 +22,7 @@ import fr.rob.game.test.feature.DatabaseTestApplication
 import fr.rob.game.test.unit.sandbox.network.session.StoreMessageSender
 import fr.rob.game.world.WorldTaskQueue
 import fr.rob.game.entity.notifier.WorldObjectUpdatedNotifier
+import fr.rob.game.entity.visibility.VisibilityService
 import org.junit.jupiter.api.Test
 import org.koin.test.get
 
@@ -36,7 +37,7 @@ class PlayerJoiningWorld : DatabaseTestApplication() {
         val instanceManager = get<InstanceManager>()
         val worldPacketQueue = get<WorldPacketQueue>()
         val objectManager = get<ObjectManager>()
-        val world = World(instanceManager, get<InstanceUpdateService>(), worldPacketQueue, get<WorldTaskQueue>(), get<WorldObjectUpdatedNotifier>(), get<ObjectManager>())
+        val world = World(instanceManager, get<InstanceUpdateService>(), worldPacketQueue, get<WorldTaskQueue>(), get<WorldObjectUpdatedNotifier>(), get<ObjectManager>(), get<VisibilityService>())
 
         val instance = instanceManager.create(
             DEFAULT_TEST_INSTANCE_ID,

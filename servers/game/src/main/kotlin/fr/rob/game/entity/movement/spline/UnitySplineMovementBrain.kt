@@ -8,8 +8,7 @@ import fr.rob.game.component.MovementComponent
 import fr.rob.game.entity.Position
 import fr.rob.game.entity.WorldObject
 import fr.rob.game.entity.guid.ObjectGuid
-import fr.rob.game.map.grid.query.predicate.CanSeeObject
-import fr.rob.game.map.grid.query.predicate.IsAPlayer
+import fr.rob.game.entity.visibility.VisibilityService
 import fr.rob.game.map.maths.Vector3f
 import fr.rob.game.physic.PhysicObjectInteraction
 import fr.rob.game.physic.unity.UnityIntegration
@@ -24,6 +23,7 @@ class UnitySplineMovementBrain(
     private val physicClientIntegration: UnityIntegration,
     private val physicObjectInteraction: PhysicObjectInteraction,
     worldTaskQueue: WorldTaskQueue,
+    private val visibilityService: VisibilityService,
 ) : SplineMovementBrainInterface {
     private val activeSplines = HashMap<ObjectGuid, ActiveSpline>()
 
@@ -98,12 +98,11 @@ class UnitySplineMovementBrain(
     )
 
     private fun notifyMovingToDestination(source: WorldObject, destination: Vector3f) {
-        source.mapInstance.grid
-            .query()
-            .getObjects(source.getCell(), arrayOf(IsAPlayer(), CanSeeObject(source)))
-            .forEach { visibleObject ->
-                visibleObject.controlledByGameSession?.send(ObjectMovingToDestinationMessage(source.guid, destination))
-            }
+        val message = ObjectMovingToDestinationMessage(source.guid, destination)
+
+        visibilityService.observersIncludingSelf(source).forEach { player ->
+            player.controlledByGameSession?.send(message)
+        }
     }
 
     private fun Position.toPhysicPosition(): PhysicProto.Position =

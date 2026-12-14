@@ -2,6 +2,7 @@ package fr.rob.game.test.unit.domain.game.physic
 
 import fr.raven.log.NullLogger
 import fr.raven.proto.message.physicbridge.PhysicProto
+import fr.raven.proto.message.physicbridge.PhysicProto.ObjectMoveTo
 import fr.raven.proto.message.physicbridge.PhysicProto.ObjectMoved
 import fr.raven.proto.message.physicbridge.PhysicProto.ObjectReachDestination
 import fr.rob.core.network.v2.session.Session
@@ -13,12 +14,18 @@ import fr.rob.game.entity.WorldObject
 import fr.rob.game.entity.guid.ObjectGuidGenerator
 import fr.rob.game.entity.movement.spline.SplineStep
 import fr.rob.game.entity.movement.spline.UnitySplineMovementBrain
+import fr.rob.game.entity.visibility.VisibilityService
 import fr.rob.game.physic.ObjectMovedHandler
+import fr.rob.game.physic.ObjectMovingWithDestinationHandler
 import fr.rob.game.physic.ObjectReachedDestinationHandler
 import fr.rob.game.physic.PhysicFunctionParameters
 import fr.rob.game.physic.PhysicObjectInteraction
 import fr.rob.game.physic.PhysicOpcodeFunctionRegistry
 import fr.rob.game.physic.unity.UnityIntegration
+import fr.rob.game.player.Player
+import fr.rob.game.player.message.ObjectMovingToDestinationMessage
+import fr.rob.game.player.session.GameSession
+import fr.rob.game.test.unit.sandbox.network.session.StoreMessageSender
 import fr.rob.game.test.unit.tools.DummyWorldObjectBuilder
 import fr.rob.game.test.unit.tools.WorldBuilder
 import fr.rob.game.world.WorldTaskQueue
@@ -40,12 +47,16 @@ class UnitySplineMovementBrainTest {
     )
     private val worldTaskQueue = WorldTaskQueue()
     private val interaction = PhysicObjectInteraction()
-    private val brain = UnitySplineMovementBrain(integration, interaction, worldTaskQueue)
+    private val visibilityService = VisibilityService()
+    private val brain = UnitySplineMovementBrain(integration, interaction, worldTaskQueue, visibilityService)
     private val movedHandler = ObjectMovedHandler(interaction, worldTaskQueue)
     private val reachedHandler = ObjectReachedDestinationHandler(interaction, worldTaskQueue)
+    private val movingHandler = ObjectMovingWithDestinationHandler(interaction, worldTaskQueue)
+    private val guidGenerator = ObjectGuidGenerator()
+    private var nextPlayerId = 1
 
     private val worldBuilder = WorldBuilder()
-    private val source: WorldObject = DummyWorldObjectBuilder(ObjectGuidGenerator()).createUnit().also {
+    private val source: WorldObject = DummyWorldObjectBuilder(guidGenerator).createUnit().also {
         worldBuilder.addIntoInstance(it, worldBuilder.buildBasicWorld(), Position(0f, 0f, 0f, 0f))
     }
     private val steps = mutableListOf<SplineStep>()
@@ -129,6 +140,35 @@ class UnitySplineMovementBrainTest {
         worldTaskQueue.dequeue()
         assertEquals(1, steps.size)
     }
+
+    @Test
+    fun `the destination is only sent to players that see the moving object`() {
+        val observer = player(Position(30f, 0f, 0f, 0f))
+        // Inside the former 50x50 square, outside the visibility radius
+        val stranger = player(Position(45f, 45f, 0f, 0f))
+        visibilityService.update(source.mapInstance)
+
+        brain.moveToDestination(source, Position(10f, 0f, 0f, 0f)) { steps.add(it) }
+        movingHandler.callForMessage(
+            ObjectMoveTo.newBuilder().setGuid(source.guid.getRawValue()).setDestination(PhysicProto.Vec3.newBuilder().setX(10f)).build(),
+            parameters(),
+        )
+        worldTaskQueue.dequeue()
+
+        assertEquals(listOf(source.guid), observer.bodies<ObjectMovingToDestinationMessage>().map { it.objectId })
+        assertTrue(stranger.bodies<ObjectMovingToDestinationMessage>().isEmpty())
+    }
+
+    private fun player(position: Position): StoreMessageSender {
+        val sender = StoreMessageSender()
+        val id = nextPlayerId++
+        val player = Player(GameSession(id, sender), guidGenerator.createForPlayer(id), "Player $id", 1)
+        worldBuilder.addIntoInstance(player, source.mapInstance, position)
+
+        return sender
+    }
+
+    private inline fun <reified T> StoreMessageSender.bodies(): List<T> = getMessages().map { it.message.body }.filterIsInstance<T>()
 
     private fun moved(x: Float): ObjectMoved =
         ObjectMoved.newBuilder()

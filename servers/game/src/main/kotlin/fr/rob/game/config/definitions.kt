@@ -176,7 +176,7 @@ val opcodeModule =
         }
 
         single<SplineMovementBrainInterface> {
-            val unityBrain = UnitySplineMovementBrain(get(), get(), get())
+            val unityBrain = UnitySplineMovementBrain(get(), get(), get(), get())
             val straightBrain = TeleportToDestinationSplineMovementBrain()
 
             SplineWithFallbackMovementBrain(arrayOf(unityBrain, straightBrain), get<LoggerFactoryInterface>().create("spline_brain"))

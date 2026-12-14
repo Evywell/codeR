@@ -22,6 +22,7 @@ import fr.rob.game.test.feature.DatabaseTestApplication
 import fr.rob.game.test.unit.sandbox.network.session.StoreMessageSender
 import fr.rob.game.world.WorldTaskQueue
 import fr.rob.game.entity.notifier.WorldObjectUpdatedNotifier
+import fr.rob.game.entity.visibility.VisibilityService
 import org.junit.jupiter.api.Test
 import org.koin.test.get
 import fr.raven.proto.message.game.PositionProto.Position as PositionProto
@@ -42,6 +43,7 @@ class PlayerCheatTeleport : DatabaseTestApplication() {
             get<WorldTaskQueue>(),
             get<WorldObjectUpdatedNotifier>(),
             get<ObjectManager>(),
+            get<VisibilityService>(),
         )
 
         instanceManager.create(
