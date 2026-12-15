@@ -88,7 +88,7 @@ class PlayerMoving : DatabaseTestApplication() {
             container.session.accountId == PlayerJoiningWorld.DEFAULT_TEST_ACCOUNT_ID &&
                 container.message.opcode == SMSG_MOVEMENT_HEARTBEAT &&
                 container.message is MovementHeartbeatMessage &&
-                (container.message as MovementHeartbeatMessage).objectId == ObjectGuid(1u, 1) &&
+                (container.message as MovementHeartbeatMessage).objectId == ObjectGuid(ObjectGuid.LowGuid(0u, 1u), ObjectGuid.GUID_TYPE.PLAYER) &&
                 (container.message as MovementHeartbeatMessage).position == fr.rob.game.entity.Position(8f, -3f, 10f, 0.8f)
         }
     }

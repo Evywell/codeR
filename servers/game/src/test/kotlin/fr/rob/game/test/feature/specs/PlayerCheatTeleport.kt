@@ -93,7 +93,7 @@ class PlayerCheatTeleport : DatabaseTestApplication() {
             { container -> container.session.accountId == PlayerJoiningWorld.DEFAULT_TEST_ACCOUNT_ID },
             { container -> container.message.opcode == SMSG_MOVEMENT_HEARTBEAT },
             { container -> container.message is MovementHeartbeatMessage },
-            { container -> (container.message as MovementHeartbeatMessage).objectId == ObjectGuid(1u, 1) },
+            { container -> (container.message as MovementHeartbeatMessage).objectId == ObjectGuid(ObjectGuid.LowGuid(0u, 1u), ObjectGuid.GUID_TYPE.PLAYER) },
             { container -> (container.message as MovementHeartbeatMessage).position == Position(8f, -6f, 3.3f, 0.6f) },
         ))
     }

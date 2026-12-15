@@ -51,4 +51,17 @@ class ObjectGuidGeneratorTest {
         assertTrue(guid.isPlayer())
         assertEquals(554, guid.getCounter().toInt())
     }
+
+    @Test
+    fun `As generator, I should keep a player id above 16 bits as counter`() {
+        // Arrange
+        val generator = ObjectGuidGenerator()
+
+        // Act
+        val guid = generator.createForPlayer(70000)
+
+        // Assert
+        assertEquals(70000u, guid.getCounter())
+        assertEquals(0u, guid.getEntry())
+    }
 }
