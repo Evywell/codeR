@@ -1,7 +1,6 @@
 package fr.rob.gateway.extension.realm
 
 import fr.raven.log.LoggerInterface
-import fr.raven.proto.message.game.grpc.character.CharacterInfo
 import fr.raven.proto.message.realm.RealmProto.BindCharacterToNode
 import fr.rob.gateway.extension.game.GameNode
 import fr.rob.gateway.extension.game.GameNodeBuilder
@@ -36,11 +35,12 @@ class RealmService(
         }
     }
 
-    fun retrieveCharacter(characterId: Int): CharacterInfo {
+    /**
+     * @throws RuntimeException when the character does not exist
+     */
+    fun ensureCharacterExists(characterId: Int) {
         if (!characterRepository.exists(characterId)) {
             throw RuntimeException("Cannot find character $characterId")
         }
-
-        return CharacterInfo.newBuilder().setCharacterId(characterId).build()
     }
 }
