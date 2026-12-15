@@ -12,7 +12,7 @@ class TmpJoinWorldOpcodeHandler(private val realmClient: RealmClient, private va
         // Retrieve char info
         val charInfo = RealmProto.JoinTheWorld.parseFrom(packet.body)
 
-        val character = realmService.retrieveCharacter(charInfo.characterId)
+        realmService.retrieveCharacter(charInfo.characterId)
 
         // Ask orchestrator to retrieve the node corresponding the char map info
 
@@ -27,10 +27,6 @@ class TmpJoinWorldOpcodeHandler(private val realmClient: RealmClient, private va
                 .build(),
             gameNodes
         )
-
-        // Pre lock char on game node
-        // The gRPC server info was retrieved from the orchestrator
-        realmService.reserveCharacterForSession(session, character)
 
         // Send to client the ready
         session.send(
