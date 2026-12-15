@@ -11,7 +11,6 @@ import fr.rob.game.entity.ObjectManager
 import fr.rob.game.entity.Position
 import fr.rob.game.entity.WorldObject
 import fr.rob.game.entity.controller.SplineMovementController
-import fr.rob.game.entity.guid.ObjectGuid
 import fr.rob.game.entity.movement.spline.SplineMovementBrainInterface
 import fr.rob.game.instance.MapInstance
 import fr.rob.game.player.PlayerFactory
@@ -68,7 +67,7 @@ class CreatePlayerIntoWorldHandler(
         )
 
         // @todo remove this
-        val worldObject = createMobAroundPosition(ObjectGuid.LowGuid(1u, 1u), Position(10f, 0f, 1f, 0f), command.mapInstance)
+        val worldObject = createMobAroundPosition(1u, Position(10f, 0f, 1f, 0f), command.mapInstance)
 
         objectManager.addEntityIntoInstance(player, command.mapInstance, position)
 
@@ -78,27 +77,19 @@ class CreatePlayerIntoWorldHandler(
         // @todo Send player info
         player.ownerGameSession.send(PlayerDescriptionMessage(player.guid, player.name))
 
-        worldObject?.let {
-            // send info to unity + ask to move
-            val controller = SplineMovementController(it, splineMovementBrain)
-            controller.initiateMovementToPosition(Position(10f, 10f, 1f, 0f))
-        }
+        // send info to unity + ask to move
+        val controller = SplineMovementController(worldObject, splineMovementBrain)
+        controller.initiateMovementToPosition(Position(10f, 10f, 1f, 0f))
     }
 
-    private fun createMobAroundPosition(lowGuid: ObjectGuid.LowGuid, mobPosition: Position, mapInstance: MapInstance): WorldObject? {
-        val worldObject = objectManager.spawnObject(
-            lowGuid,
-            mobPosition,
-            mapInstance,
-        )
+    private fun createMobAroundPosition(entry: UInt, mobPosition: Position, mapInstance: MapInstance): WorldObject {
+        val worldObject = objectManager.spawnObject(entry, mobPosition, mapInstance)
 
-        worldObject?.let {
-            it.addComponent(HealthComponent(100))
-            it.addBehavior(ObjectSheetBehavior(RandomRollEngine()))
+        worldObject.addComponent(HealthComponent(100))
+        worldObject.addBehavior(ObjectSheetBehavior(RandomRollEngine()))
 
-            it.addComponent(MovementComponent())
-            it.addBehavior(MovableBehavior)
-        }
+        worldObject.addComponent(MovementComponent())
+        worldObject.addBehavior(MovableBehavior)
 
         return worldObject
     }

@@ -1,42 +1,55 @@
 package fr.rob.game.test.unit.domain.game.world
 
-import fr.rob.game.entity.guid.ObjectGuid
-import fr.rob.game.entity.guid.ObjectGuid.LowGuid
+import fr.rob.game.entity.guid.InvalidObjectGuidException
+import fr.rob.game.entity.guid.ObjectGuid.GUID_TYPE
 import fr.rob.game.entity.guid.ObjectGuidGenerator
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertNotEquals
+import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
 
 class ObjectGuidGeneratorTest {
 
     @Test
-    fun `As generator, I should generate unique identifier from map instance`() {
+    fun `As generator, objects sharing an entry should get different counters starting at 1`() {
         // Arrange
         val generator = ObjectGuidGenerator()
-        val firstGuidInfo = ObjectGuidGenerator.GuidInfo(LowGuid(0u, 1u), ObjectGuid.GUID_TYPE.GAME_OBJECT)
-        val secondGuidInfo = ObjectGuidGenerator.GuidInfo(LowGuid(0u, 2u), ObjectGuid.GUID_TYPE.GAME_OBJECT)
 
         // Act
-        val guid1 = generator.fromGuidInfo(firstGuidInfo)
-        val guid2 = generator.fromGuidInfo(secondGuidInfo)
+        val first = generator.next(GUID_TYPE.GAME_OBJECT, 25u)
+        val second = generator.next(GUID_TYPE.GAME_OBJECT, 25u)
 
         // Assert
-        assertNotEquals(guid1, guid2)
+        assertEquals(25u, first.getEntry())
+        assertEquals(1u, first.getCounter())
+        assertEquals(25u, second.getEntry())
+        assertEquals(2u, second.getCounter())
     }
 
     @Test
-    fun `As generator, I should generate the same identifier if parameters are identical`() {
+    fun `As generator, the counter should be shared by every entry and type`() {
         // Arrange
         val generator = ObjectGuidGenerator()
-        val guidInfo = ObjectGuidGenerator.GuidInfo(LowGuid(0u, 1u), ObjectGuid.GUID_TYPE.GAME_OBJECT)
 
         // Act
-        val guid1 = generator.fromGuidInfo(guidInfo)
-        val guid2 = generator.fromGuidInfo(guidInfo)
+        val gameObject = generator.next(GUID_TYPE.GAME_OBJECT, 25u)
+        val scriptableObject = generator.next(GUID_TYPE.SCRIPTABLE_OBJECT, 7u)
 
         // Assert
-        assertEquals(guid1, guid2)
+        assertEquals(1u, gameObject.getCounter())
+        assertEquals(2u, scriptableObject.getCounter())
+        assertEquals(GUID_TYPE.SCRIPTABLE_OBJECT, scriptableObject.getType())
+    }
+
+    @Test
+    fun `As generator, I should not allocate a player guid`() {
+        // Arrange
+        val generator = ObjectGuidGenerator()
+
+        // Act & Assert
+        assertThrows(InvalidObjectGuidException::class.java) {
+            generator.next(GUID_TYPE.PLAYER, 0u)
+        }
     }
 
     @Test
