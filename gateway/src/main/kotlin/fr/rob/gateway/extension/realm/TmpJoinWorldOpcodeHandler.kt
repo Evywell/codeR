@@ -12,7 +12,7 @@ class TmpJoinWorldOpcodeHandler(private val realmClient: RealmClient, private va
         // Retrieve char info
         val charInfo = RealmProto.JoinTheWorld.parseFrom(packet.body)
 
-        realmService.retrieveCharacter(charInfo.characterId)
+        realmService.ensureCharacterExists(charInfo.characterId)
 
         // Ask orchestrator to retrieve the node corresponding the char map info
 
