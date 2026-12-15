@@ -11,7 +11,7 @@ import kotlin.test.assertTrue
 
 class PhysicObjectInteractionTest {
     private val interaction = PhysicObjectInteraction()
-    private val guid = ObjectGuid(1u, 0)
+    private val guid = ObjectGuid(ObjectGuid.LowGuid(0u, 1u), ObjectGuid.GUID_TYPE.GAME_OBJECT)
     private val received = mutableListOf<Message>()
 
     @Test
@@ -21,7 +21,7 @@ class PhysicObjectInteractionTest {
         val moved = ObjectMoved.newBuilder().setGuid(guid.getRawValue()).build()
         interaction.invokeObjectInteractionCallback(guid, moved)
         interaction.invokeObjectInteractionCallback(guid, ObjectReachDestination.getDefaultInstance())
-        interaction.invokeObjectInteractionCallback(ObjectGuid(2u, 0), moved)
+        interaction.invokeObjectInteractionCallback(ObjectGuid(ObjectGuid.LowGuid(0u, 2u), ObjectGuid.GUID_TYPE.GAME_OBJECT), moved)
 
         assertEquals(listOf<Message>(moved), received)
     }

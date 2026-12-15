@@ -86,7 +86,7 @@ class PlayerJoiningWorld : DatabaseTestApplication() {
                 container.message.opcode == SMSG_PLAYER_DESCRIPTION &&
                 container.message is PlayerDescriptionMessage &&
                 (container.message as PlayerDescriptionMessage).name == "Evy" &&
-                (container.message as PlayerDescriptionMessage).guid == ObjectGuid(1u, 1)
+                (container.message as PlayerDescriptionMessage).guid == ObjectGuid(ObjectGuid.LowGuid(0u, 1u), ObjectGuid.GUID_TYPE.PLAYER)
         }
 
         assertContainsMessage(messages) { container ->
@@ -109,7 +109,7 @@ class PlayerJoiningWorld : DatabaseTestApplication() {
             container.session.accountId == DEFAULT_TEST_ACCOUNT_ID &&
                 container.message.opcode == SMSG_NEARBY_OBJECT_UPDATE &&
                 container.message is NearbyObjectMessage &&
-                (container.message as NearbyObjectMessage).objectId == ObjectGuid(1u, 1) &&
+                (container.message as NearbyObjectMessage).objectId == ObjectGuid(ObjectGuid.LowGuid(0u, 1u), ObjectGuid.GUID_TYPE.PLAYER) &&
                 (container.message as NearbyObjectMessage).position == Position(0f, 0f, 0f, 0f)
         }
 
