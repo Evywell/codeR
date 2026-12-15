@@ -53,17 +53,8 @@ class PlayerJoiningWorld : DatabaseTestApplication() {
         val gameSession = GameSession(DEFAULT_TEST_ACCOUNT_ID, messageSender)
 
         // 2. Create objects around the future player
-        objectManager.spawnObject(
-            ObjectGuid.LowGuid(1u, 0u),
-            Position(5f, 0f, 0f, 0f),
-            instance,
-        )
-
-        objectManager.spawnObject(
-            ObjectGuid.LowGuid(2u, 0u),
-            Position(6f, 0f, 0f, 0f),
-            instance,
-        )
+        val firstObject = objectManager.spawnObject(1u, Position(5f, 0f, 0f, 0f), instance)
+        val secondObject = objectManager.spawnObject(2u, Position(6f, 0f, 0f, 0f), instance)
 
         // 3. Pop the player
         worldPacketQueue.enqueue(
@@ -93,7 +84,7 @@ class PlayerJoiningWorld : DatabaseTestApplication() {
             container.session.accountId == DEFAULT_TEST_ACCOUNT_ID &&
                 container.message.opcode == SMSG_NEARBY_OBJECT_UPDATE &&
                 container.message is NearbyObjectMessage &&
-                (container.message as NearbyObjectMessage).objectId == getGuidFromLow(ObjectGuid.LowGuid(1u, 0u), ObjectGuid.GUID_TYPE.GAME_OBJECT) &&
+                (container.message as NearbyObjectMessage).objectId == firstObject.guid &&
                 (container.message as NearbyObjectMessage).position == Position(5f, 0f, 0f, 0f)
         }
 
@@ -101,7 +92,7 @@ class PlayerJoiningWorld : DatabaseTestApplication() {
             container.session.accountId == DEFAULT_TEST_ACCOUNT_ID &&
                 container.message.opcode == SMSG_NEARBY_OBJECT_UPDATE &&
                 container.message is NearbyObjectMessage &&
-                (container.message as NearbyObjectMessage).objectId == getGuidFromLow(ObjectGuid.LowGuid(2u, 0u), ObjectGuid.GUID_TYPE.GAME_OBJECT) &&
+                (container.message as NearbyObjectMessage).objectId == secondObject.guid &&
                 (container.message as NearbyObjectMessage).position == Position(6f, 0f, 0f, 0f)
         }
 
@@ -118,7 +109,8 @@ class PlayerJoiningWorld : DatabaseTestApplication() {
             container.session.accountId == DEFAULT_TEST_ACCOUNT_ID &&
                 container.message.opcode == SMSG_NEARBY_OBJECT_UPDATE &&
                 container.message is NearbyObjectMessage &&
-                (container.message as NearbyObjectMessage).objectId == getGuidFromLow(ObjectGuid.LowGuid(1u, 1u), ObjectGuid.GUID_TYPE.GAME_OBJECT) &&
+                (container.message as NearbyObjectMessage).objectId.isGameObject() &&
+                (container.message as NearbyObjectMessage).objectId.getEntry() == 1u &&
                 (container.message as NearbyObjectMessage).position == Position(10f, 10f, 1f, 0f)
         }
     }

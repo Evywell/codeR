@@ -24,12 +24,7 @@ class DummyWorldObjectBuilder(
         val entry = getEntry()
 
         return EntityUnit(
-            objectGuidGenerator.fromGuidInfo(
-                ObjectGuidGenerator.GuidInfo(
-                    ObjectGuid.LowGuid(entry, 0u),
-                    ObjectGuid.GUID_TYPE.GAME_OBJECT,
-                ),
-            ),
+            ObjectGuid(ObjectGuid.LowGuid(entry, 0u), ObjectGuid.GUID_TYPE.GAME_OBJECT),
             "Unit $entry",
             1,
         )

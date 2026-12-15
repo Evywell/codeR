@@ -5,7 +5,6 @@ import fr.rob.game.behavior.ObjectSheetBehavior
 import fr.rob.game.component.resource.HealthComponent
 import fr.rob.game.entity.Position
 import fr.rob.game.entity.guid.ObjectGuid
-import fr.rob.game.entity.guid.ObjectGuidGenerator
 import fr.rob.game.instance.InstanceUpdateService
 import fr.rob.game.spell.SpellBook
 import fr.rob.game.spell.SpellCasterTrait
@@ -23,7 +22,6 @@ abstract class SpellCasterEnvironmentBaseTest {
     protected val instanceUpdateService = InstanceUpdateService(worldBuilder.instanceManager, worldBuilder.objectManager, VisibilityService())
 
     private lateinit var spellBook: SpellBook
-    private val guidGenerator = ObjectGuidGenerator()
     private val objectManager = worldBuilder.objectManager
     private var entryGuid: UInt = 1u
 
@@ -41,7 +39,7 @@ abstract class SpellCasterEnvironmentBaseTest {
 
     protected fun createUnit(name: String, level: Int, position: Position): WorldUnit {
         val unitToCreate = WorldUnit(
-            guidGenerator.fromGuidInfo(ObjectGuidGenerator.GuidInfo(ObjectGuid.LowGuid(entryGuid++, 0u), ObjectGuid.GUID_TYPE.GAME_OBJECT)),
+            ObjectGuid(ObjectGuid.LowGuid(entryGuid++, 0u), ObjectGuid.GUID_TYPE.GAME_OBJECT),
             name,
             level,
         )

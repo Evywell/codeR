@@ -3,7 +3,6 @@ package fr.rob.game.entity
 import fr.rob.game.entity.OutOfBoundsException
 import fr.rob.game.entity.event.AddedIntoWorldEvent
 import fr.rob.game.entity.guid.ObjectGuid
-import fr.rob.game.entity.guid.ObjectGuid.LowGuid
 import fr.rob.game.entity.guid.ObjectGuidGenerator
 import fr.rob.game.instance.InstanceManager
 import fr.rob.game.instance.MapInstance
@@ -13,7 +12,7 @@ class ObjectManager(
     private val objectGuidGenerator: ObjectGuidGenerator,
     private val instanceManager: InstanceManager,
 ) {
-    fun spawnObject(lowGuid: LowGuid, position: Position, instance: MapInstance): WorldObject? {
+    fun spawnObject(entry: UInt, position: Position, instance: MapInstance): WorldObject {
         // Check out of bounds
         if (!isInsideMap(instance.map, position)) {
             throw OutOfBoundsException(
@@ -21,13 +20,7 @@ class ObjectManager(
             )
         }
 
-        val guid = objectGuidGenerator.fromGuidInfo(
-            ObjectGuidGenerator.GuidInfo(lowGuid, ObjectGuid.GUID_TYPE.GAME_OBJECT),
-        )
-
-        if (instance.findObjectByGuid(guid) != null) {
-            return null
-        }
+        val guid = objectGuidGenerator.next(ObjectGuid.GUID_TYPE.GAME_OBJECT, entry)
 
         return createWorldObject(guid, instance, position)
     }

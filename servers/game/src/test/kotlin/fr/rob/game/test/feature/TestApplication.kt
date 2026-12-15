@@ -3,8 +3,6 @@ package fr.rob.game.test.feature
 import fr.rob.core.config.database.DatabaseConfig
 import fr.rob.core.database.pool.ConnectionPoolManager
 import fr.rob.game.config.DB_GAME
-import fr.rob.game.entity.guid.ObjectGuid
-import fr.rob.game.entity.guid.ObjectGuidGenerator
 import fr.rob.game.entity.movement.spline.SplineMovementBrainInterface
 import fr.rob.game.entity.movement.spline.TeleportToDestinationSplineMovementBrain
 import fr.rob.game.config.databaseModule
@@ -27,7 +25,6 @@ import org.opentest4j.AssertionFailedError
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 open class TestApplication : KoinTest {
-    private val objectGuidGenerator = ObjectGuidGenerator()
     protected lateinit var connectionPoolManager: ConnectionPoolManager
 
     @BeforeAll
@@ -79,9 +76,6 @@ open class TestApplication : KoinTest {
             throw AssertionFailedError("Assertion {$depth} failed")
         }
     }
-
-    protected fun getGuidFromLow(low: ObjectGuid.LowGuid, type: ObjectGuid.GUID_TYPE): ObjectGuid =
-        objectGuidGenerator.fromGuidInfo(ObjectGuidGenerator.GuidInfo(low, type))
 
     private fun createDatabasePools() {
         connectionPoolManager = get<ConnectionPoolManager> { parametersOf(1) }

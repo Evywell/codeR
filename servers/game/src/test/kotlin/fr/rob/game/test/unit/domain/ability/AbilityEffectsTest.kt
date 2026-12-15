@@ -21,7 +21,6 @@ import fr.rob.game.component.resource.HealthComponent
 import fr.rob.game.component.resource.ManaComponent
 import fr.rob.game.entity.Position
 import fr.rob.game.entity.guid.ObjectGuid
-import fr.rob.game.entity.guid.ObjectGuidGenerator
 import fr.rob.game.test.unit.tools.RiggedDiceEngine
 import fr.rob.game.test.unit.tools.WorldBuilder
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -37,7 +36,6 @@ class AbilityEffectsTest {
     private val riggedDiceEngine = RiggedDiceEngine()
     private val worldBuilder = WorldBuilder()
     private val instance = worldBuilder.buildBasicWorld()
-    private val guidGenerator = ObjectGuidGenerator()
     private var entryGuid: UInt = 1u
 
     private val requirementChecker = AbilityRequirementChecker()
@@ -209,12 +207,7 @@ class AbilityEffectsTest {
 
     private fun createUnit(name: String, level: Int, position: Position): WorldUnit {
         val unitToCreate = WorldUnit(
-            guidGenerator.fromGuidInfo(
-                ObjectGuidGenerator.GuidInfo(
-                    ObjectGuid.LowGuid(entryGuid++, 0u),
-                    ObjectGuid.GUID_TYPE.GAME_OBJECT,
-                )
-            ),
+            ObjectGuid(ObjectGuid.LowGuid(entryGuid++, 0u), ObjectGuid.GUID_TYPE.GAME_OBJECT),
             name,
             level,
         )

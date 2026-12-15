@@ -4,7 +4,6 @@ import fr.rob.game.entity.ObjectManager
 import fr.rob.game.entity.Position
 import fr.rob.game.entity.OutOfBoundsException
 import fr.rob.game.entity.WorldObject
-import fr.rob.game.entity.guid.ObjectGuid
 import fr.rob.game.entity.guid.ObjectGuidGenerator
 import fr.rob.game.instance.InstanceManager
 import fr.rob.game.map.grid.GridBuilder
@@ -14,6 +13,7 @@ import fr.rob.game.map.MapInfo
 import fr.rob.game.map.ZoneInfo
 import fr.rob.game.test.unit.tools.WorldBuilder
 import org.junit.jupiter.api.Assertions.assertEquals
+import org.junit.jupiter.api.Assertions.assertNotEquals
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Test
@@ -35,10 +35,9 @@ class ObjectManagerTest {
         val zoneInfo = ZoneInfo("A testing zone", 100, 100, 0f, 0f)
         val instance = testInstanceManager.create(13, Map(1, 1, mapInfo, zoneInfo))
         val position = Position(10f, 0f, 15f, 0f)
-        val lowGuid = ObjectGuid.LowGuid(1u, 1u)
 
         // Act
-        val obj = om.spawnObject(lowGuid, position, instance)!!
+        val obj = om.spawnObject(1u, position, instance)
 
         // Assert
         assertTrue(obj.isInWorld)
@@ -50,6 +49,25 @@ class ObjectManagerTest {
         assertEquals(0f, obj.position.orientation)
     }
 
+    @Test
+    fun `As OM, spawning the same entry twice should create two objects`() {
+        // Arrange
+        val worldBuilder = WorldBuilder()
+        val instance = worldBuilder.buildBasicWorld()
+        val position = Position(10f, 10f, 0f, 0f)
+
+        // Act
+        val first = worldBuilder.objectManager.spawnObject(25u, position, instance)
+        val second = worldBuilder.objectManager.spawnObject(25u, position, instance)
+
+        // Assert
+        assertNotEquals(first.guid, second.guid)
+        assertEquals(25u, first.guid.getEntry())
+        assertEquals(25u, second.guid.getEntry())
+        assertEquals(first, instance.findObjectByGuid(first.guid))
+        assertEquals(second, instance.findObjectByGuid(second.guid))
+    }
+
     @ParameterizedTest
     @MethodSource("outOfBoundsDataProvider")
     fun `I should not be able to create an object if it's out of bounds of the map`(zoneInfo: ZoneInfo, position: Position) {
@@ -57,10 +75,9 @@ class ObjectManagerTest {
         val om = getObjectManager()
         val mapInfo = MapInfo("A testing map", 200, 200)
         val instance = testInstanceManager.create(13, Map(1, 1, mapInfo, zoneInfo))
-        val lowGuid = ObjectGuid.LowGuid(1u, 1u)
 
         // Act & Assert
-        assertThrows(OutOfBoundsException::class.java) { om.spawnObject(lowGuid, position, instance) }
+        assertThrows(OutOfBoundsException::class.java) { om.spawnObject(1u, position, instance) }
     }
 
     @Test

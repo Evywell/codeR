@@ -1,22 +1,25 @@
 package fr.rob.game.entity.guid
 
 import fr.rob.game.entity.WorldObject
+import java.util.concurrent.atomic.AtomicInteger
 
 class ObjectGuidGenerator {
+    private val counter = AtomicInteger(0)
 
-    fun fromGuidInfo(guidInfo: GuidInfo): ObjectGuid = ObjectGuid(guidInfo.lowGuid, guidInfo.type)
+    /**
+     * @throws InvalidObjectGuidException when the type is PLAYER, use createForPlayer instead
+     */
+    fun next(type: ObjectGuid.GUID_TYPE, entry: UInt): ObjectGuid {
+        if (type == ObjectGuid.GUID_TYPE.PLAYER) {
+            throw InvalidObjectGuidException("Player guids are built from the character id")
+        }
 
-    fun createForPlayer(characterId: Int): ObjectGuid {
-        val low = ObjectGuid.LowGuid(0u, characterId.toUInt())
-
-        return fromGuidInfo(GuidInfo(low, ObjectGuid.GUID_TYPE.PLAYER))
+        return ObjectGuid(ObjectGuid.LowGuid(entry, counter.incrementAndGet().toUInt()), type)
     }
 
-    fun createForScriptableObject(owner: WorldObject, counter: Int): ObjectGuid {
-        val low = ObjectGuid.LowGuid(owner.guid.getCounter(), counter.toUInt())
+    fun createForPlayer(characterId: Int): ObjectGuid =
+        ObjectGuid(ObjectGuid.LowGuid(0u, characterId.toUInt()), ObjectGuid.GUID_TYPE.PLAYER)
 
-        return fromGuidInfo(GuidInfo(low, ObjectGuid.GUID_TYPE.SCRIPTABLE_OBJECT))
-    }
-
-    data class GuidInfo(val lowGuid: ObjectGuid.LowGuid, val type: ObjectGuid.GUID_TYPE)
+    fun createForScriptableObject(owner: WorldObject, counter: Int): ObjectGuid =
+        ObjectGuid(ObjectGuid.LowGuid(owner.guid.getCounter(), counter.toUInt()), ObjectGuid.GUID_TYPE.SCRIPTABLE_OBJECT)
 }
