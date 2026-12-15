@@ -2,7 +2,6 @@ package fr.rob.game.player.message
 
 import com.google.protobuf.Message
 import fr.raven.proto.message.game.ObjectDescriptionProto.ObjectDescription
-import fr.raven.proto.message.game.PositionProto
 import fr.rob.game.entity.WorldObject
 import fr.rob.game.network.opcode.SMSG_OBJECT_DESCRIPTION
 
@@ -12,13 +11,7 @@ data class ObjectDescriptionMessage(val worldObject: WorldObject) : GameMessageI
     override fun toProto(): Message {
         val descriptionBuilder = ObjectDescription.newBuilder()
             .setGuid(worldObject.guid.getRawValue())
-            .setPosition(
-                PositionProto.Position.newBuilder()
-                    .setPosX(worldObject.position.x)
-                    .setPosY(worldObject.position.y)
-                    .setPosZ(worldObject.position.z)
-                    .setOrientation(worldObject.position.orientation),
-            )
+            .setPosition(worldObject.position.toProto())
 
         worldObject.getOngoingAbilities().forEach {
             val ability = ObjectDescription.Ability.newBuilder()
