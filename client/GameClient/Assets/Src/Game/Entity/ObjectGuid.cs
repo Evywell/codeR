@@ -2,19 +2,23 @@ namespace Game.Entity
 {
     /// <summary>
     /// Represents a unique object identifier matching the server's GUID system.
-    /// 64-bit: high 28 bits = type, next 20 bits = entry, lowest 16 bits = counter.
+    /// 64-bit: type (8 bits) | entry (24 bits) | counter (32 bits).
     /// </summary>
     public class ObjectGuid
     {
-        public int HighGuid { get; private set; }
+        private const int TypeShift = 56;
+        private const int EntryShift = 32;
+        private const ulong EntryMask = 0xFFFFFF;
+        private const ulong CounterMask = 0xFFFFFFFF;
 
-        private readonly LowGuid _lowGuid;
+        private readonly ulong _rawValue;
 
-        public ObjectGuid(LowGuid lowGuid, int highGuid)
+        private ObjectGuid(ulong rawValue)
         {
-            _lowGuid = lowGuid;
-            HighGuid = highGuid;
+            _rawValue = rawValue;
         }
+
+        public int HighGuid => (int)(_rawValue >> TypeShift);
 
         public bool IsPlayer() => HighGuid == (int)GuidType.Player;
 
@@ -30,11 +34,11 @@ namespace Game.Entity
             return GuidType.GameObject;
         }
 
-        public ulong GetRawValue() => ((ulong)HighGuid << 36) | (ulong)_lowGuid.GetRawValue();
+        public ulong GetRawValue() => _rawValue;
 
-        public uint GetEntry() => _lowGuid.GetRawValue() >> 16;
+        public uint GetEntry() => (uint)((_rawValue >> EntryShift) & EntryMask);
 
-        public uint GetCounter() => _lowGuid.GetRawValue() & 0xFFFF;
+        public uint GetCounter() => (uint)(_rawValue & CounterMask);
 
         public override bool Equals(object obj)
         {
@@ -51,27 +55,7 @@ namespace Game.Entity
         /// <summary>
         /// Reconstructs an ObjectGuid from a raw 64-bit value (as received from the server).
         /// </summary>
-        public static ObjectGuid From(ulong value)
-        {
-            return new ObjectGuid(
-                new LowGuid((uint)((value >> 16) & 0xFFFFF), (uint)(value & 0xFFFF)),
-                (int)(value >> 36)
-            );
-        }
-    }
-
-    public class LowGuid
-    {
-        private readonly uint _entry;
-        private readonly uint _counter;
-
-        public LowGuid(uint entry, uint counter)
-        {
-            _entry = entry;
-            _counter = counter;
-        }
-
-        public uint GetRawValue() => (_entry << 16) | _counter;
+        public static ObjectGuid From(ulong value) => new ObjectGuid(value);
     }
 
     public enum GuidType : int
